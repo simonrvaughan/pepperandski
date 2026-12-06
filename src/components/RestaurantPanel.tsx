@@ -60,6 +60,7 @@ export default function RestaurantPanel({ r, onClose }: { r: Restaurant; onClose
         </dd>
       </dl>
 
+      <Link className="button primary" to={`/navigate?destination=${encodeURIComponent(r.id)}&start=1`}>🧭 Navigate to here</Link>
       <RestaurantActions id={r.id} />
       <div className="panel-links">
         {r.reservationUrl ? (
