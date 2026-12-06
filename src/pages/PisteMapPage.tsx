@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PisteMapViewer, { type MapMarker } from '../components/PisteMapViewer';
 import RestaurantPanel from '../components/RestaurantPanel';
@@ -25,6 +25,23 @@ export default function PisteMapPage() {
   const [showLabels, setShowLabels] = useState(true);
   const [placingId, setPlacingId] = useState<string | null>(null);
   const admin = data.settings.adminMode;
+  const [localMap, setLocalMap] = useState<typeof pisteMap | null>(null);
+  const [mapError, setMapError] = useState('');
+  const config = localMap ?? pisteMap;
+  useEffect(() => () => { if (localMap?.image) URL.revokeObjectURL(localMap.image); }, [localMap]);
+  const loadMap = (file: File) => {
+    setMapError('');
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      if (Math.abs(image.width / image.height - 6000 / 3147) > 0.005) {
+        URL.revokeObjectURL(url); setMapError('Use the original Three Valleys map image (6000 × 3147 or matching aspect ratio).'); return;
+      }
+      setLocalMap({ ...pisteMap, image: url, width: image.width, height: image.height });
+    };
+    image.onerror = () => { URL.revokeObjectURL(url); setMapError('Unable to read this image. Choose the converted JPEG.'); };
+    image.src = url;
+  };
 
   const posOf = (id: string, fallback: MapPosition | null) => data.mapPositions[id] ?? fallback;
 
@@ -82,7 +99,12 @@ export default function PisteMapPage() {
   return (
     <section className="map-page">
       <h1>Piste map</h1>
-      {!pisteMap.image && (
+      <div className="notice">
+        <label>Load your private Three Valleys map <input type="file" accept="image/jpeg,image/png" onChange={(e) => { const file = e.target.files?.[0]; if (file) loadMap(file); }} /></label>
+        <p className="small">Choose the converted original map. It stays in this browser tab and is not uploaded. Reload it when reopening this page. Use only the same map artwork for saved marker positions.</p>
+        {mapError && <p role="alert">{mapError}</p>}
+      </div>
+      {!config.image && (
         <p className="notice">
           The official Les 3 Vallées piste map hasn't been added yet, so a placeholder grid is shown. Once the PDF is
           supplied it is converted to a high-resolution image and the markers are positioned on it in edit mode.
@@ -92,12 +114,12 @@ export default function PisteMapPage() {
       <div className="map-layout">
         <div className="map-col">
           <PisteMapViewer
-            config={pisteMap}
-            markers={markers}
+            config={config}
+            markers={config.image ? markers : []}
             selectedId={selectedId}
             onSelect={select}
             showLabels={showLabels}
-            placingId={placingId}
+            placingId={config.image ? placingId : null}
             onPlace={onPlace}
             focusId={focusId}
           />
@@ -144,7 +166,7 @@ export default function PisteMapPage() {
         })}
       </div>
 
-      {admin && (
+      {admin && config.image && (
         <AdminMarkers
           unplacedCount={unplaced.length}
           placingId={placingId}
@@ -188,9 +210,6 @@ function AdminMarkers({
         JSON and give it to the developer (or paste it into <code>src/data/restaurants.json</code> /{' '}
         <code>places.json</code> as <code>mapPosition</code>) so everyone gets them. {unplacedCount} still unplaced.
       </p>
-      {!pisteMap.image && (
-        <p className="warning small">The real piste map isn't loaded yet. Anything placed now is on the placeholder grid and will need redoing.</p>
-      )}
       <ul className="admin-list">
         {items.map((i) => {
           const local = data.mapPositions[i.id];
