@@ -226,7 +226,7 @@
     "gps": null,
     "mapPosition": {
       "x": 0.9385,
-      "y": 0.3906
+      "y": 0.3962
     },
     "nearestLift": {
       "value": "Pointe de la Masse lift (summit station)",
@@ -436,8 +436,8 @@
     "altitudeM": null,
     "gps": null,
     "mapPosition": {
-      "x": 0.6587,
-      "y": 0.3627
+      "x": 0.6657,
+      "y": 0.3839
     },
     "nearestLift": {
       "value": "Cascades / Dalles sector",
@@ -510,7 +510,10 @@
     "description": null,
     "altitudeM": null,
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.6148,
+      "y": 0.4487
+    },
     "nearestLift": null,
     "nearestPistes": {
       "value": "Mont de la Chambre; 4 Vents (red)",
@@ -594,7 +597,10 @@
       "source": "apidae"
     },
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.5486,
+      "y": 0.4375
+    },
     "nearestLift": {
       "value": "3 Marches / Granges sector",
       "status": "unverified",
@@ -678,8 +684,8 @@
     },
     "gps": null,
     "mapPosition": {
-      "x": 0.3308,
-      "y": 0.5893
+      "x": 0.3372,
+      "y": 0.5592
     },
     "nearestLift": {
       "value": "Saulire Express gondola, intermediate station",
@@ -768,8 +774,8 @@
     "altitudeM": null,
     "gps": null,
     "mapPosition": {
-      "x": 0.6458,
-      "y": 0.7444
+      "x": 0.654,
+      "y": 0.7422
     },
     "nearestLift": {
       "value": "Loy / Biolley sector",
@@ -944,7 +950,10 @@
       "note": "'About 2,000 m'"
     },
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.6985,
+      "y": 0.6049
+    },
     "nearestLift": null,
     "nearestPistes": {
       "value": "Boyes pistes or Boulevard Gaston",
