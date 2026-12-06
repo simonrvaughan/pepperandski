@@ -11,7 +11,7 @@
 // © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA).
 // This step only downloads. scripts/build-ski-network.mjs turns the raw data into the
 // directed routing graph; it never invents names, directions or connections.
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 
 // south, west, north, east: Orelle/Val Thorens to Courchevel/La Tania/Brides-les-Bains
@@ -112,20 +112,56 @@ async function elevations(points) {
 
 const key = (lat, lon) => `${lat.toFixed(5)},${lon.toFixed(5)}`;
 
-const seen = new Map();
-let url = null, stamp = null;
-const jobs = [...TILES.map((t, i) => [linesQuery(t), `lines ${i + 1}/9`]), ...TILES.map((t, i) => [poiQuery(t), `pois ${i + 1}/9`]), [relQuery(`(${BBOX})`), 'relations']];
-for (const [q, label] of jobs) {
-  const r = await overpass(q, label);
-  url = r.url; stamp = r.raw.osm3s?.timestamp_osm_base ?? stamp;
-  for (const el of r.raw.elements) {
-    const k = `${el.type}/${el.id}`;
-    const prev = seen.get(k);
-    if (!prev || (el.geometry && !prev.geometry)) seen.set(k, el);
+// Parse an OPL file (osmium cat -f opl) into Overpass-style elements with geometry.
+function parseOpl(text) {
+  const unesc = (v) => v.replace(/%([0-9a-fA-F]+)%/g, (_m, h) => String.fromCodePoint(parseInt(h, 16)));
+  const nodes = new Map(), ways = [], rels = [];
+  for (const line of text.split('\n')) {
+    if (!line) continue;
+    const fields = line.split(' ');
+    const type = fields[0][0], id = Number(fields[0].slice(1));
+    const f = {};
+    for (const x of fields.slice(1)) f[x[0]] = x.slice(1);
+    const tags = {};
+    if (f.T) for (const kv of f.T.split(',')) { if (!kv) continue; const i = kv.indexOf('='); tags[unesc(kv.slice(0, i))] = unesc(kv.slice(i + 1)); }
+    if (type === 'n') nodes.set(id, { type: 'node', id, lat: Number(f.y), lon: Number(f.x), tags });
+    else if (type === 'w') ways.push({ type: 'way', id, nodes: f.N ? f.N.split(',').map((n) => Number(n.slice(1))) : [], tags });
+    else if (type === 'r') rels.push({ type: 'relation', id, tags, members: f.M ? f.M.split(',').filter(Boolean).map((m) => { const at = m.indexOf('@'); return { type: { n: 'node', w: 'way', r: 'relation' }[m[0]], ref: Number(m.slice(1, at)), role: unesc(m.slice(at + 1)) }; }) : [] });
   }
-  await new Promise((r) => setTimeout(r, 3000));
+  const out = [];
+  for (const n of nodes.values()) if (Object.keys(n.tags).length) out.push(n);
+  for (const w of ways) {
+    const geometry = w.nodes.map((n) => nodes.get(n)).filter(Boolean).map((n) => ({ lat: n.lat, lon: n.lon }));
+    if (geometry.length !== w.nodes.length || !geometry.length) continue;
+    const center = { lat: geometry.reduce((s, p) => s + p.lat, 0) / geometry.length, lon: geometry.reduce((s, p) => s + p.lon, 0) / geometry.length };
+    out.push({ ...w, geometry, center });
+  }
+  out.push(...rels);
+  return out;
 }
-const raw = { elements: [...seen.values()], osm3s: { timestamp_osm_base: stamp } };
+
+let raw;
+const oplArg = process.argv.indexOf('--opl');
+if (oplArg > 0) {
+  const text = await readFile(process.argv[oplArg + 1], 'utf8');
+  const stampArg = process.argv.indexOf('--timestamp');
+  raw = { elements: parseOpl(text), osm3s: { timestamp_osm_base: stampArg > 0 ? process.argv[stampArg + 1] : null }, source: 'Geofabrik extract' };
+} else {
+  const seen = new Map();
+  let stamp = null;
+  const jobs = [...TILES.map((t, i) => [linesQuery(t), `lines ${i + 1}/9`]), ...TILES.map((t, i) => [poiQuery(t), `pois ${i + 1}/9`]), [relQuery(`(${BBOX})`), 'relations']];
+  for (const [q, label] of jobs) {
+    const r = await overpass(q, label);
+    stamp = r.raw.osm3s?.timestamp_osm_base ?? stamp;
+    for (const el of r.raw.elements) {
+      const k = `${el.type}/${el.id}`;
+      const prev = seen.get(k);
+      if (!prev || (el.geometry && !prev.geometry)) seen.set(k, el);
+    }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  raw = { elements: [...seen.values()], osm3s: { timestamp_osm_base: stamp }, source: 'Overpass API' };
+}
 const lines = raw.elements.filter((e) => e.type === 'way' && e.geometry && (e.tags?.['piste:type'] || e.tags?.aerialway));
 console.log(`Overpass: ${raw.elements.length} elements, ${lines.length} piste/lift ways`);
 if (lines.length < 300) throw new Error('Suspiciously few piste/lift ways; refusing to write partial data');
@@ -140,7 +176,7 @@ const meta = {
   bbox: BBOX,
   retrievedAt: new Date().toISOString(),
   sourceTimestamp: raw.osm3s?.timestamp_osm_base ?? null,
-  overpass: url,
+  via: raw.source,
   attribution: '© OpenStreetMap contributors, ODbL 1.0',
   licence: 'https://opendatacommons.org/licenses/odbl/1-0/',
 };

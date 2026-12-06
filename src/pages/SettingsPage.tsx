@@ -44,9 +44,13 @@ export default function SettingsPage() {
       <h2>Skiing</h2>
       <label className="switch">
         <input type="checkbox" checked={s.excludeBlack} onChange={(e) => updateSettings({ excludeBlack: e.target.checked })} />
-        Avoid black pistes when routes are planned
+        Exclude black pistes from navigation
       </label>
-      <p className="muted small">Used by the route planner from Phase 3.</p>
+      <label className="switch">
+        <input type="checkbox" checked={s.excludeRed} onChange={(e) => updateSettings({ excludeRed: e.target.checked })} />
+        Exclude red pistes from navigation
+      </label>
+      <p className="muted small">Green and blue pistes are always allowed. Navigation never uses an excluded piste without asking you first.</p>
 
       <h2>Your data</h2>
       <p className="small">
