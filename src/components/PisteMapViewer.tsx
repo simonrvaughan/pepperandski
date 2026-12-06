@@ -285,12 +285,12 @@ export default function PisteMapViewer({
                 // keyboard activation only; pointer taps are handled in onPointerUp
                 if (e.detail === 0) onSelect(m.id);
               }}
-              aria-label={m.label}
+              aria-label={`${m.kind === 'restaurant' ? m.glyph + '. ' : ''}${m.label}`}
               aria-pressed={m.id === selectedId}
             >
               <span className="marker-dot">{m.glyph}</span>
-              {m.favourite && <span className="marker-fav" aria-hidden="true">★</span>}
-              {showLabels && <span className="marker-label">{m.label}</span>}
+              
+              <span className={`marker-label${showLabels ? ' always-visible' : ' hover-only'}`} aria-hidden="true">{m.label}</span>
             </button>
           ))}
         </div>
