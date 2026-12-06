@@ -1,0 +1,317 @@
+{
+  "_about": "Control points tying the official Les 3 Vallees panorama (2026/27, 6000 x 3147) to real positions. x/y are pixel positions on that image; lat/lon are the matching OSM lift stations from public/data/ski-network.json. Read by eye from the map on 2026-12-06. These are coordinates only: the artwork itself is never committed. The panorama is not to scale, so positions drawn on it are approximate. Restaurant points use the marker positions already placed on the panorama in src/data/restaurants.json with their OSM positions.",
+  "image": {
+    "width": 6000,
+    "height": 3147
+  },
+  "points": [
+    {
+      "name": "Col de la Chambre (Mont de la Chambre top)",
+      "lat": 45.319,
+      "lon": 6.5784,
+      "x": 3245,
+      "y": 1095
+    },
+    {
+      "name": "3 Marches (Roc 2 top)",
+      "lat": 45.3375,
+      "lon": 6.5711,
+      "x": 3165,
+      "y": 1365
+    },
+    {
+      "name": "Bruyères mid-station",
+      "lat": 45.3128,
+      "lon": 6.5584,
+      "x": 3880,
+      "y": 1572
+    },
+    {
+      "name": "Bruyères 1 bottom",
+      "lat": 45.3122,
+      "lon": 6.5425,
+      "x": 4165,
+      "y": 1800
+    },
+    {
+      "name": "Mont de la Chambre bottom",
+      "lat": 45.3199,
+      "lon": 6.5501,
+      "x": 3925,
+      "y": 1712
+    },
+    {
+      "name": "La Croisette",
+      "lat": 45.3194,
+      "lon": 6.5349,
+      "x": 4220,
+      "y": 2050
+    },
+    {
+      "name": "Funitel Péclet top",
+      "lat": 45.2916,
+      "lon": 6.6144,
+      "x": 3715,
+      "y": 855
+    },
+    {
+      "name": "Moraine top",
+      "lat": 45.2728,
+      "lon": 6.6062,
+      "x": 4245,
+      "y": 910
+    },
+    {
+      "name": "Moraine bottom",
+      "lat": 45.2877,
+      "lon": 6.5833,
+      "x": 4192,
+      "y": 1292
+    },
+    {
+      "name": "Cascades top",
+      "lat": 45.2911,
+      "lon": 6.5946,
+      "x": 3935,
+      "y": 1110
+    },
+    {
+      "name": "3 Vallées funitel bottom",
+      "lat": 45.3051,
+      "lon": 6.5863,
+      "x": 3460,
+      "y": 1185
+    },
+    {
+      "name": "Cairn top",
+      "lat": 45.2986,
+      "lon": 6.5778,
+      "x": 3990,
+      "y": 1350
+    },
+    {
+      "name": "Val Thorens lower stations (Cairn, Caron, Boismint)",
+      "lat": 45.2945,
+      "lon": 6.564,
+      "x": 4298,
+      "y": 1488
+    },
+    {
+      "name": "Moutière / Deux Lacs top",
+      "lat": 45.2822,
+      "lon": 6.5735,
+      "x": 4500,
+      "y": 1262
+    },
+    {
+      "name": "Plattières top / Plan des Mains",
+      "lat": 45.3428,
+      "lon": 6.5795,
+      "x": 2935,
+      "y": 1515
+    },
+    {
+      "name": "Bouquetin top",
+      "lat": 45.3388,
+      "lon": 6.5731,
+      "x": 3130,
+      "y": 1410
+    },
+    {
+      "name": "Mont Vallon bottom",
+      "lat": 45.3413,
+      "lon": 6.59,
+      "x": 2672,
+      "y": 1533
+    },
+    {
+      "name": "Mont Vallon top",
+      "lat": 45.3286,
+      "lon": 6.6096,
+      "x": 2668,
+      "y": 835
+    },
+    {
+      "name": "Roc de Tougne top",
+      "lat": 45.3539,
+      "lon": 6.5672,
+      "x": 3190,
+      "y": 1620
+    },
+    {
+      "name": "Roc de Tougne bottom",
+      "lat": 45.3645,
+      "lon": 6.568,
+      "x": 2998,
+      "y": 1855
+    },
+    {
+      "name": "Tougnète summit",
+      "lat": 45.364,
+      "lon": 6.558,
+      "x": 3245,
+      "y": 1790
+    },
+    {
+      "name": "Méribel Chaudanne",
+      "lat": 45.3912,
+      "lon": 6.5677,
+      "x": 2475,
+      "y": 2332
+    },
+    {
+      "name": "Méribel-Mottaret",
+      "lat": 45.3725,
+      "lon": 6.5803,
+      "x": 2600,
+      "y": 1994
+    },
+    {
+      "name": "Tougnète mid-station",
+      "lat": 45.377,
+      "lon": 6.5633,
+      "x": 2995,
+      "y": 2045
+    },
+    {
+      "name": "Roc de Fer (Olympic top)",
+      "lat": 45.3927,
+      "lon": 6.5361,
+      "x": 3235,
+      "y": 2190
+    },
+    {
+      "name": "Olympic bottom",
+      "lat": 45.3907,
+      "lon": 6.5526,
+      "x": 2850,
+      "y": 2319
+    },
+    {
+      "name": "Saint Martin 1 bottom",
+      "lat": 45.3767,
+      "lon": 6.5046,
+      "x": 4153,
+      "y": 2451
+    },
+    {
+      "name": "Saint Martin 1 top",
+      "lat": 45.3729,
+      "lon": 6.5288,
+      "x": 3657,
+      "y": 2197
+    },
+    {
+      "name": "Le Bettex (Bettex bottom)",
+      "lat": 45.3394,
+      "lon": 6.5259,
+      "x": 4240,
+      "y": 2260
+    },
+    {
+      "name": "Bettex top",
+      "lat": 45.3288,
+      "lon": 6.5419,
+      "x": 4095,
+      "y": 2022
+    },
+    {
+      "name": "Pointe de la Masse",
+      "lat": 45.2968,
+      "lon": 6.5095,
+      "x": 5592,
+      "y": 1258
+    },
+    {
+      "name": "Cime Caron bottom",
+      "lat": 45.2806,
+      "lon": 6.5626,
+      "x": 4805,
+      "y": 1395
+    },
+    {
+      "name": "Plan de l'Eau top",
+      "lat": 45.2865,
+      "lon": 6.5496,
+      "x": 4925,
+      "y": 1450
+    },
+    {
+      "name": "Plan de l'Eau bottom",
+      "lat": 45.3029,
+      "lon": 6.5442,
+      "x": 4395,
+      "y": 1765
+    },
+    {
+      "name": "Restaurant: Le Caribou",
+      "lat": 45.275716,
+      "lon": 6.597675,
+      "x": 4342,
+      "y": 1036
+    },
+    {
+      "name": "Restaurant: Chez Pépé Nicolas",
+      "lat": 45.30457,
+      "lon": 6.547906,
+      "x": 4198,
+      "y": 1718
+    },
+    {
+      "name": "Restaurant: Le 2800",
+      "lat": 45.297151,
+      "lon": 6.508737,
+      "x": 5631,
+      "y": 1247
+    },
+    {
+      "name": "Restaurant: Maya Altitude",
+      "lat": 45.36402,
+      "lon": 6.558015,
+      "x": 3193,
+      "y": 1819
+    },
+    {
+      "name": "Restaurant: Chalet de la Marine",
+      "lat": 45.289567,
+      "lon": 6.589369,
+      "x": 3994,
+      "y": 1208
+    },
+    {
+      "name": "Restaurant: L'Alpage",
+      "lat": 45.310226,
+      "lon": 6.568574,
+      "x": 3689,
+      "y": 1412
+    },
+    {
+      "name": "Restaurant: Le Bouche à Oreille",
+      "lat": 45.338232,
+      "lon": 6.572375,
+      "x": 3292,
+      "y": 1377
+    },
+    {
+      "name": "Restaurant: La Loy",
+      "lat": 45.375696,
+      "lon": 6.515554,
+      "x": 3924,
+      "y": 2336
+    },
+    {
+      "name": "Restaurant: Le Dahlia",
+      "lat": 45.377142,
+      "lon": 6.503997,
+      "x": 4064,
+      "y": 2494
+    },
+    {
+      "name": "Restaurant: La Ferme de Reberty",
+      "lat": 45.317324,
+      "lon": 6.547159,
+      "x": 4191,
+      "y": 1904
+    }
+  ]
+}

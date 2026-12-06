@@ -73,3 +73,7 @@ Newest first. One entry per meaningful change; keep TODO.md in step.
 ## 2026-12-06 — iPhone speech fix, Moira default
 - Simon heard nothing on iPhone. Fixes: only cancel() when the synthesiser is busy (cancel on idle can swallow the next utterance on iOS), resume() before speaking, keep utterance references (iOS GC), set utterance lang to the chosen voice's lang, and prime speech with a silent utterance on the first tap so GPS-triggered instructions can play.
 - Default voice is now Moira (Irish English) with lift/piste names in French (prefsVersion 4 resets voice choice once).
+
+## 2026-12-06 — Piste-map look and official map route overlay
+- Navigate map defaults to a "Piste map" style (snow-tinted OpenTopoMap relief, pistes by difficulty, black lift lines, names when zoomed in).
+- Simon asked for the actual piste map: added "Official piste map" view. It draws the route on the user's privately loaded panorama (IndexedDB, never served by us) via a thin-plate spline (src/services/panorama.ts) through 34 lift-station points read by eye plus 10 existing restaurant markers. Leave-one-out median error ~100 px on a 6000 px image; outside the calibrated hull the UI warns. Always labelled approximate; GPS truth stays on the geographic map.

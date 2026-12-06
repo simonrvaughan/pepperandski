@@ -419,3 +419,5 @@ textarea.code { font-family: ui-monospace, monospace; font-size: 0.8rem; margin:
 .net-label.lift span { color: #fff; background: #141414; text-transform: uppercase; font-size: 10px; letter-spacing: 0.02em; }
 .net-label.green span { color: #1e9e4a; } .net-label.blue span { color: #1f6fd1; }
 .net-label.red span { color: #d62d20; } .net-label.black span { color: #111; }
+.panorama-map { background: #dfe9f3; }
+.panorama-empty { display: flex; flex-direction: column; justify-content: center; padding: 1.5rem; text-align: center; }
