@@ -4,8 +4,8 @@ Outstanding work by phase. Agents: tick items when done, add notes where you sto
 add new items you discover. Permanent requirements are in AGENTS.md.
 
 ## Needed from Simon
-- [ ] Upload the official piste map PDF `plan-3-vallees-pdf.pdf`, then run
-      `scripts/convert-piste-map.sh` and update `src/data/piste-map.json`.
+- [x] Official piste map PDF supplied and converted locally (6000 × 3147 JPEG).
+- [ ] Verify private browser image loading and marker placement; reload image each session.
 - [ ] Confirm whether the piste map may be published on a public website (ask Les 3 Vallées /
       the map publisher). Until then deploy only privately (password-protected Netlify site).
 - [ ] Set restaurant priorities 2–11 (only Eagle Nest = 1 is set).
