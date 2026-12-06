@@ -35,7 +35,9 @@ day itineraries. It must work well on an iPhone, on the mountain, with poor rece
    are advice, not guarantees of safety.
 6. **The piste map is the official Les 3 Vallées artwork** (`plan-3-vallees-pdf.pdf`), not a
    road map. Markers are positioned on the image (fractions of width/height), never by
-   projecting GPS onto the panorama. Check the map's redistribution permission before any
+   linearly projecting GPS onto the panorama. The Navigate "Official piste map" view uses the
+   hand-calibrated non-linear mapping in `src/services/panorama.ts` and must always say it is
+   approximate; exact GPS stays on the geographic map. Check the map's redistribution permission before any
    public deployment (`publishingPermission` in `src/data/piste-map.json`).
 7. Mobile first: large touch targets (≥44 px), works one-handed with gloves off, light and
    dark modes, French local time (Europe/Paris) for mountain conditions.
