@@ -69,3 +69,7 @@ Newest first. One entry per meaningful change; keep TODO.md in step.
 ## 2026-12-06 — Less robotic voice
 - Simon found the voice robotic. Safari lists Apple's novelty voices (Eddy, Flo, Grandma…) before Thomas, and pickVoice took the first fr-FR match. Added voiceScore/rankedVoices: natural/premium voices first, novelty voices last.
 - Added a "Compare voices" panel (▶ Play / Use this per voice) and relabelled en-GB as "British English voice, French names" (lightest accent).
+
+## 2026-12-06 — iPhone speech fix, Moira default
+- Simon heard nothing on iPhone. Fixes: only cancel() when the synthesiser is busy (cancel on idle can swallow the next utterance on iOS), resume() before speaking, keep utterance references (iOS GC), set utterance lang to the chosen voice's lang, and prime speech with a silent utterance on the first tap so GPS-triggered instructions can play.
+- Default voice is now Moira (Irish English) with lift/piste names in French (prefsVersion 4 resets voice choice once).

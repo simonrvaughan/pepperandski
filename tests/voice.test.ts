@@ -24,3 +24,10 @@ describe('voice ranking', () => {
     expect(voiceScore(v('Daniel', 'en-GB'), 'fr-FR')).toBe(-1000);
   });
 });
+
+describe('default voice', () => {
+  it('prefers Moira for English', () => {
+    const v = (name: string, lang: string) => ({ name, lang, localService: true });
+    expect(voiceScore(v('Moira', 'en-IE'), 'en-GB')).toBeGreaterThan(voiceScore(v('Daniel', 'en-GB'), 'en-GB'));
+  });
+});
