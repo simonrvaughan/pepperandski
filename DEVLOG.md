@@ -1,3 +1,7 @@
+## 2026-12-06 — Private piste map import
+
+Added local browser image selection for the supplied converted map, without committing the artwork while redistribution permission is unknown. Marker editing requires a loaded map. Image is session-only; marker positions remain device-local. Build and tests not independently run in this environment.
+
 # Pepper and Ski development log
 
 Newest first. One entry per meaningful change; keep TODO.md in step.
