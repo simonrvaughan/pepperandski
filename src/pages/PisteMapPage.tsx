@@ -183,7 +183,7 @@ export default function PisteMapPage() {
       </div>
 
       <h2>Restaurants on the map</h2>
-      <p className="notice">Restaurant pins are provisional planning locations, not verified navigation points. Check official access and live piste status before skiing. Three restaurants still need positioning.</p>
+      <p className="notice">Restaurant pins are provisional planning locations, not verified navigation points. Check official access and live piste status before skiing. All eleven restaurants have provisional pins; exact positions remain subject to review.</p>
       <div className="marker-list">
         {restaurants.map((r) => {
           const placed = !!posOf(r.id, r.mapPosition);
