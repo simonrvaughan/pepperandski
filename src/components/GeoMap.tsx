@@ -45,7 +45,7 @@ export default function GeoMap({ network, route, progress = 0, start, destinatio
     const topo = L.tileLayer(BASE.topo.url, { ...BASE.topo, subdomains: 'abc' });
     const snowmap = L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png', { maxZoom: 18, opacity: 0.9, attribution: 'Pistes: <a href="https://www.opensnowmap.org">OpenSnowMap</a> (CC-BY-SA)' });
     L.control.layers({ 'Piste map': piste, 'Street map': osm, 'Topographic': topo }, { 'OpenSnowMap piste names': snowmap }, { position: 'topright' }).addTo(m);
-    const zoomClass = () => { box.current?.classList.toggle('z-labels', m.getZoom() >= 14); box.current?.classList.toggle('z-lifts', m.getZoom() >= 13); };
+    const zoomClass = () => { box.current?.classList.toggle('z-labels', m.getZoom() >= 15); box.current?.classList.toggle('z-lifts', m.getZoom() >= 14); };
     m.on('zoomend', zoomClass);
     zoomClass();
     m.attributionControl.addAttribution('Ski network © OpenStreetMap contributors (ODbL)');
@@ -73,7 +73,7 @@ export default function GeoMap({ network, route, progress = 0, start, destinatio
         for (const end of [latlngs[0], latlngs[latlngs.length - 1]]) L.circleMarker(end, { renderer, radius: 3.5, color: '#141414', weight: 1.5, fillColor: '#ffffff', fillOpacity: 1, interactive: false }).addTo(g);
       } else {
         const colour = e.kind === 'connection' ? '#7a7a7a' : DIFF_COLOUR[e.difficulty ?? ''] ?? '#888';
-        L.polyline(latlngs, { renderer, color: colour, weight: 3.5, opacity: 0.9, dashArray: e.kind === 'connection' ? '2 5' : undefined }).bindTooltip(edgeTitle(e), { sticky: true }).addTo(g);
+        L.polyline(latlngs, { renderer, color: colour, weight: 4, opacity: 0.95, dashArray: e.kind === 'connection' ? '2 5' : undefined }).bindTooltip(edgeTitle(e), { sticky: true }).addTo(g);
       }
       // name labels (one per name per ~600 m), shown when zoomed in
       if (!e.name || e.metres < 150) continue;
