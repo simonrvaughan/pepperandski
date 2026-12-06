@@ -399,3 +399,14 @@ textarea.code { font-family: ui-monospace, monospace; font-size: 0.8rem; margin:
 .voice-controls select { width: auto; max-width: 100%; }
 .map-switch { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.5rem 0; }
 .link-button { min-height: 0; padding: 0; border: 0; background: none; color: var(--alpine-2); text-decoration: underline; font-weight: 600; font-size: inherit; }
+.route-editor { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.9rem; margin: 0.75rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.save-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.save-row input { flex: 1 1 14rem; }
+.plain-list { list-style: none; padding: 0; margin: 0.3rem 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.saved-route { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.8rem; }
+.saved-route.on { border-color: var(--alpine-2); }
+.step-body { flex: 1; min-width: 0; }
+.step-edit textarea { width: 100%; font-size: 1rem; }
+.step-tools button { min-height: 40px; font-size: 0.9rem; }
+.step.ski { border-left-color: var(--alpine-2); }
+.step.ski.green { border-left-color: #1e9e4a; } .step.ski.blue { border-left-color: #1f6fd1; } .step.ski.red { border-left-color: #d62d20; } .step.ski.black { border-left-color: #111; }

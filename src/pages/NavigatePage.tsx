@@ -5,13 +5,13 @@ import LocationPicker from '../components/LocationPicker';
 import { displayName, holiday, restaurants } from '../data';
 import navLocations from '../data/nav-locations.json';
 import {
-  edgeTitle, endAnchors, facilityAnchors, loadNetwork, matchFix, nearestFacilities, routeToTargets, startAnchors,
+  edgeTitle, endAnchors, facilityAnchors, loadNetwork, matchFix, nearestFacilities, routeToTargets, routeVia, startAnchors,
   type Anchor, type FacilityCategory, type MatchCandidate, type Network, type Route, type RouteFailure, type RouteOptions, type Target,
 } from '../services/skiNetwork';
-import { buildSteps, fmtDistance, fmtDuration, navUpdate, newNavState, remainingSeconds, simulatePosition, announce, type NavState, type Phrase, type Step } from '../services/navigation';
+import { buildCompactSteps, buildSteps, fmtDistance, fmtDuration, navUpdate, newNavState, remainingSeconds, simulatePosition, announce, type NavState, type Phrase, type Step } from '../services/navigation';
 import { buildLocationIndex, type LocationOption } from '../services/locations';
 import { listVoices, speak, speechAvailable, stopSpeech } from '../services/voice';
-import { updateSettings, useUserData } from '../state/userData';
+import { deleteSavedRoute, saveRoute, updateSettings, useUserData, type SavedRoute } from '../state/userData';
 import { liveStatusLookup, useLiveStatus } from '../services/liftStatus';
 
 type NavLoc = { lat: number; lon: number; osm?: string; status: string; note?: string; source?: string } | null;
@@ -115,12 +115,24 @@ export default function NavigatePage() {
   const [chosen, setChosen] = useState(0);
   const [returnTrip, setReturnTrip] = useState<string | null>(null);
   const [overridePrefs, setOverridePrefs] = useState<Partial<RouteOptions> | null>(null);
+  type RouteEdit = { avoid: string[]; via: LocationOption[]; custom: Record<string, string> };
+  const emptyEdit: RouteEdit = { avoid: [], via: [], custom: {} };
+  const [routeEdit, setRouteEdit] = useState<RouteEdit>(emptyEdit);
+  const [editing, setEditing] = useState(false);
+  const [detailed, setDetailed] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
   const opts = useCallback((): RouteOptions => ({
     mode, excludeBlack: s.excludeBlack, excludeRed: s.excludeRed, pace: s.pace, now: Date.now(),
     status: mode === 'live' ? liveStatusLookup(live) : undefined,
     avoid: net ? new Set(net.edges.filter((e) => e.osm && s.manualClosures.includes(e.osm)).map((e) => e.i)) : undefined,
     ...overridePrefs,
   }), [mode, s.excludeBlack, s.excludeRed, s.pace, s.manualClosures, live, net, overridePrefs]);
+  const withEdit = (o: RouteOptions, edit: RouteEdit): RouteOptions => {
+    if (!net || !edit.avoid.length) return o;
+    const avoid = new Set(o.avoid ?? []);
+    for (const e of net.edges) if (e.osm && edit.avoid.includes(e.osm)) avoid.add(e.i);
+    return { ...o, avoid };
+  };
 
   const startInfo = (): { anchors: Anchor[]; label: string; lat: number; lon: number } | null => {
     if (!net) return null;
@@ -129,17 +141,17 @@ export default function NavigatePage() {
     return { anchors: startAnchors(net, [start.lon, start.lat], start.kind === 'place' || start.kind === 'favourite' || start.kind === 'hotel' ? 300 : 150), label: start.label, lat: start.lat, lon: start.lon };
   };
 
-  const calculate = (d: Dest | null = dest, override = overridePrefs) => {
+  const calculate = (d: Dest | null = dest, override = overridePrefs, edit: RouteEdit = routeEdit) => {
     if (!net) return;
     const st = startInfo();
     if (!st) { setResult({ reason: 'Choose a starting point first.', detail: ['Use your location, search for a lift, piste, village or restaurant, or tap Pick on map.'], startLabel: '' }); return; }
     if (!d) { setResult({ reason: 'Choose a destination.', detail: [], startLabel: st.label }); return; }
-    const o = { ...opts(), ...override };
+    const o = withEdit({ ...opts(), ...override }, edit);
     let res: { routes: Route[] } | RouteFailure;
     if (d.kind === 'nearest') res = nearestFacilities(net, st.anchors, d.cat, o, 5);
     else {
       const target: Target = { label: d.option.label, anchors: d.option.category ? facilityAnchors(net, d.option, d.option.category) : endAnchors(net, [d.option.lon, d.option.lat], 150) };
-      res = routeToTargets(net, st.anchors, [target], o);
+      res = edit.via.length ? routeVia(net, st.anchors, edit.via.map((v) => ({ label: v.label, point: [v.lon, v.lat] as [number, number] })), target, o) : routeToTargets(net, st.anchors, [target], o);
     }
     setResult({ ...res, startLabel: st.label });
     setChosen(0);
@@ -208,7 +220,40 @@ export default function NavigatePage() {
   useEffect(() => { if (closuresCount.current !== s.manualClosures.length) { closuresCount.current = s.manualClosures.length; if (result) calculate(); } }, [s.manualClosures.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const route = result && 'routes' in result ? result.routes[chosen] ?? null : null;
-  const steps = useMemo(() => (route ? buildSteps(net, route, result?.startLabel || 'start') : []), [route, net, result?.startLabel]);
+  const steps = useMemo(() => (route ? (detailed ? buildSteps(net, route, result?.startLabel || 'start') : buildCompactSteps(route, result?.startLabel || 'start', routeEdit.custom)) : []), [route, net, result?.startLabel, detailed, routeEdit.custom]);
+  const applyEdit = (next: RouteEdit) => { setRouteEdit(next); calculate(dest, overridePrefs, next); };
+  const removeStage = (st: Step) => {
+    if (!net || !st.edges?.length) return;
+    const osm = st.kind === 'lift' ? st.osm : [...new Set(st.edges.map((i) => net.edges[i]).filter((e) => e.kind === 'piste' && e.osm).map((e) => e.osm!))];
+    if (!osm.length) return;
+    applyEdit({ ...routeEdit, avoid: [...new Set([...routeEdit.avoid, ...osm])] });
+  };
+  const openSaved = (r: SavedRoute) => {
+    const startOpt: LocationOption = { id: `saved-start:${r.id}`, label: r.start.label, detail: 'Saved route start', kind: r.start.kind as LocationOption['kind'], lat: r.start.lat, lon: r.start.lon };
+    const destOpt: LocationOption = { id: `saved-dest:${r.id}`, label: r.destination.label, detail: 'Saved route destination', kind: r.destination.kind as LocationOption['kind'], lat: r.destination.lat, lon: r.destination.lon, category: r.destination.category as FacilityCategory | undefined, restaurantId: r.destination.restaurantId };
+    const edit: RouteEdit = { avoid: r.avoid, via: r.via.map((v, i) => ({ id: `via:${i}`, label: v.label, detail: 'Stop', kind: v.kind as LocationOption['kind'], lat: v.lat, lon: v.lon })), custom: r.custom };
+    const d: Dest = { kind: 'place', option: destOpt };
+    setStart(startOpt); setGpsStart(null); setDest(d); setRouteEdit(edit); setSavedId(r.id); setEditing(false);
+    const prefs = { excludeBlack: r.excludeBlack, excludeRed: r.excludeRed };
+    setOverridePrefs(prefs);
+    pendingSaved.current = { d, prefs, edit };
+  };
+  const pendingSaved = useRef<{ d: Dest; prefs: Partial<RouteOptions>; edit: RouteEdit } | null>(null);
+  useEffect(() => { const p = pendingSaved.current; if (p && start) { pendingSaved.current = null; calculate(p.d, p.prefs, p.edit); } }, [start]); // eslint-disable-line react-hooks/exhaustive-deps
+  const doSave = (name: string) => {
+    if (!route || !result || !('routes' in result) || dest?.kind !== 'place') return;
+    const st = gpsStart ? { label: 'My location', lat: gpsStart.lat, lon: gpsStart.lon, kind: 'coordinates' } : start ? { label: start.label, lat: start.lat, lon: start.lon, kind: start.kind } : null;
+    if (!st) return;
+    const id = savedId ?? `r${Date.now().toString(36)}`;
+    saveRoute({
+      id, name: name.trim() || `${st.label} → ${dest.option.label}`, savedAt: new Date().toISOString(), start: st,
+      destination: { label: dest.option.label, lat: dest.option.lat, lon: dest.option.lon, kind: dest.option.kind, category: dest.option.category, restaurantId: dest.option.restaurantId },
+      via: routeEdit.via.map((v) => ({ label: v.label, lat: v.lat, lon: v.lon, kind: v.kind })), avoid: routeEdit.avoid, custom: routeEdit.custom,
+      excludeBlack: (overridePrefs?.excludeBlack ?? s.excludeBlack), excludeRed: (overridePrefs?.excludeRed ?? s.excludeRed),
+      summary: { seconds: route.seconds, metres: route.metres, lifts: [...new Set(route.legs.filter((l) => l.edge.kind === 'lift' && l.edge.name).map((l) => l.edge.name!))] },
+    });
+    setSavedId(id);
+  };
 
   // ----- navigation / simulation -----
   const [navigating, setNavigating] = useState(false);
@@ -295,12 +340,12 @@ export default function NavigatePage() {
   const voices = useVoices();
   const posForMap = simPos ? { ...simPos, simulated: true } : fix ? { lat: fix.coords.latitude, lon: fix.coords.longitude, accuracy: fix.coords.accuracy, heading: fix.coords.heading } : null;
   const [recentre, setRecentre] = useState(0);
-  const quick = (cat: FacilityCategory) => { const d: Dest = { kind: 'nearest', cat }; setDest(d); setOverridePrefs(null); setParams({ destination: `nearest-${cat}` }, { replace: true }); calculate(d, null); };
+  const quick = (cat: FacilityCategory) => { const d: Dest = { kind: 'nearest', cat }; setDest(d); setOverridePrefs(null); setRouteEdit(emptyEdit); setSavedId(null); setParams({ destination: `nearest-${cat}` }, { replace: true }); calculate(d, null, emptyEdit); };
   const returnToHotel = () => {
     const hotel = favourites.find((f) => f.id === 'hotel');
     if (!hotel) return;
     const d: Dest = { kind: 'place', option: hotel };
-    setDest(d); setOverridePrefs(null); setParams({ destination: 'hotel' }, { replace: true }); calculate(d, null);
+    setDest(d); setOverridePrefs(null); setRouteEdit(emptyEdit); setSavedId(null); setParams({ destination: 'hotel' }, { replace: true }); calculate(d, null, emptyEdit);
   };
 
   return (
@@ -335,7 +380,7 @@ export default function NavigatePage() {
             label="To"
             value={dest?.kind === 'place' ? dest.option : dest?.kind === 'nearest' ? { id: 'n', label: QUICK.find((q) => q.cat === dest.cat)!.label, detail: 'Quickest reachable through the ski network', kind: 'facility', lat: 0, lon: 0 } : null}
             index={index}
-            onChange={(o) => { setDest(o ? { kind: 'place', option: o } : null); setOverridePrefs(null); }}
+            onChange={(o) => { setDest(o ? { kind: 'place', option: o } : null); setOverridePrefs(null); setRouteEdit(emptyEdit); setSavedId(null); }}
             placeholder="Eagle Nest, a restaurant, lift, village…"
           />
           {missingDest && <p className="notice small" role="alert">This restaurant does not yet have a checked map position, so PNS cannot navigate to it. See the note on the restaurant page.</p>}
@@ -416,10 +461,29 @@ export default function NavigatePage() {
           route={route} steps={steps} result={result} chosen={chosen} setChosen={setChosen} returnTrip={returnTrip} overridden={!!overridePrefs}
           navInfo={navigating ? navInfo : null}
           onMarkClosed={(osm) => { updateSettings({ manualClosures: [...new Set([...s.manualClosures, osm])] }); }}
+          editing={editing}
+          onRemove={removeStage}
+          onEditText={(key, text) => setRouteEdit((x) => ({ ...x, custom: text == null ? Object.fromEntries(Object.entries(x.custom).filter(([k]) => k !== key)) : { ...x.custom, [key]: text } }))}
+          detailed={detailed}
         />
       )}
 
       {rerouteMsg && <p role="status" className="small">{rerouteMsg}</p>}
+
+      {(route || editing || routeEdit.avoid.length > 0) && dest?.kind === 'place' && !navigating && (
+        <RouteEditor
+          editing={editing} setEditing={setEditing} detailed={detailed} setDetailed={setDetailed}
+          edit={routeEdit} index={index} net={net}
+          onAddVia={(o) => applyEdit({ ...routeEdit, via: [...routeEdit.via, o] })}
+          onRemoveVia={(i) => applyEdit({ ...routeEdit, via: routeEdit.via.filter((_, k) => k !== i) })}
+          onRestore={(osm) => applyEdit({ ...routeEdit, avoid: routeEdit.avoid.filter((x) => x !== osm) })}
+          onReset={() => applyEdit(emptyEdit)}
+          canSave={!!route} onSave={doSave} saved={!!savedId}
+          defaultName={user.savedRoutes?.find((r) => r.id === savedId)?.name ?? ''}
+        />
+      )}
+
+      <SavedRoutes routes={user.savedRoutes ?? []} onOpen={openSaved} activeId={savedId} />
 
       <h2>Voice guidance</h2>
       <div className="voice-controls">
@@ -441,9 +505,12 @@ export default function NavigatePage() {
   );
 }
 
-function RouteView({ route, steps, result, chosen, setChosen, returnTrip, overridden, navInfo, onMarkClosed }: {
+function RouteView({ route, steps, result, chosen, setChosen, returnTrip, overridden, navInfo, onMarkClosed, editing, onRemove, onEditText, detailed }: {
   route: Route; steps: Step[]; result: { routes: Route[]; startLabel: string }; chosen: number; setChosen: (i: number) => void; returnTrip: string | null; overridden: boolean; navInfo: ReturnType<typeof navUpdate> | null; onMarkClosed: (osm: string) => void;
+  editing: boolean; onRemove: (s: Step) => void; onEditText: (key: string, text: string | null) => void; detailed: boolean;
 }) {
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
   const next = navInfo?.nextStep;
   return (
     <div className="route-view">
@@ -469,20 +536,35 @@ function RouteView({ route, steps, result, chosen, setChosen, returnTrip, overri
       <ol className="steps">
         {steps.map((st, i) => (
           <li key={i} className={`step ${st.kind} ${st.difficulty ?? ''} ${navInfo && navInfo.stepIndex === i ? 'current' : ''}`}>
-            <span className={`step-icon ${st.kind} ${st.difficulty ?? ''}`} aria-hidden="true">{st.kind === 'lift' ? '🚡' : st.kind === 'piste' ? '⛷' : st.kind === 'arrive' ? '🏁' : st.kind === 'start' ? '●' : '🚶'}</span>
-            <div>
-              <div>{st.text}</div>
+            <span className={`step-icon ${st.kind} ${st.difficulty ?? ''}`} aria-hidden="true">{st.kind === 'lift' ? '🚡' : st.kind === 'piste' || st.kind === 'ski' ? '⛷' : st.kind === 'arrive' ? '🏁' : st.kind === 'start' ? '●' : '🚶'}</span>
+            <div className="step-body">
+              {editingKey && editingKey === st.key ? (
+                <div className="step-edit">
+                  <textarea rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Instruction wording" />
+                  <div className="link-row">
+                    <button type="button" className="on" onClick={() => { onEditText(st.key!, draft.trim() || null); setEditingKey(null); }}>Save wording</button>
+                    <button type="button" onClick={() => { onEditText(st.key!, null); setEditingKey(null); }}>Restore original</button>
+                    <button type="button" onClick={() => setEditingKey(null)}>Cancel</button>
+                  </div>
+                </div>
+              ) : <div>{st.text}{st.custom && <span className="muted small"> (your wording)</span>}</div>}
+              {editing && !detailed && st.key && (st.kind === 'lift' || st.kind === 'ski') && editingKey !== st.key && (
+                <div className="link-row step-tools">
+                  <button type="button" onClick={() => { setEditingKey(st.key!); setDraft(st.text); }}>✎ Edit wording</button>
+                  {(st.edges?.length ?? 0) > 0 && <button type="button" className="danger" onClick={() => onRemove(st)}>✕ Remove this stage</button>}
+                </div>
+              )}
               <div className="muted small">
-                {st.kind === 'piste' && st.difficulty && <span className={`diff-chip ${st.difficulty}`}>{st.difficulty}</span>}
+                {(st.kind === 'piste' || st.kind === 'ski') && st.difficulty && <span className={`diff-chip ${st.difficulty}`}>{st.difficulty}</span>}
                 {st.metres > 0 && ` ${fmtDistance(st.metres)}`}
                 {st.seconds > 0 && ` · ~${fmtDuration(st.seconds)}`}
                 {st.kind === 'lift' && st.rise > 0 && ` · up ${Math.round(st.rise)} m`}
-                {st.kind === 'piste' && st.drop > 0 && ` · down ${Math.round(st.drop)} m`}
+                {(st.kind === 'piste' || st.kind === 'ski') && st.drop > 0 && ` · down ${Math.round(st.drop)} m`}
                 {st.junctionWith.length > 0 && ` · junction: ${st.junctionWith.slice(0, 3).join(', ')}`}
                 {st.kind === 'lift' && ' · closing time: not in source data'}
                 {st.derived && ' · derived link'}
-                {st.osm.length > 0 && <> · <a href={`https://www.openstreetmap.org/${st.osm[0]}`} target="_blank" rel="noreferrer">source</a></>}
-                {(st.kind === 'lift' || st.kind === 'piste') && st.osm.length > 0 && <> · <button type="button" className="link-button" onClick={() => st.osm.forEach(onMarkClosed)}>I know this is closed</button></>}
+                {st.osm.length > 0 && st.kind !== 'ski' && <> · <a href={`https://www.openstreetmap.org/${st.osm[0]}`} target="_blank" rel="noreferrer">source</a></>}
+                {st.kind === 'lift' && st.osm.length > 0 && <> · <button type="button" className="link-button" onClick={() => st.osm.forEach(onMarkClosed)}>I know this is closed</button></>}
               </div>
             </div>
           </li>
@@ -527,4 +609,76 @@ function useVoices() {
     return () => window.speechSynthesis.removeEventListener('voiceschanged', h);
   }, []);
   return voices;
+}
+
+function RouteEditor({ editing, setEditing, detailed, setDetailed, edit, index, net, onAddVia, onRemoveVia, onRestore, onReset, canSave, onSave, saved, defaultName }: {
+  editing: boolean; setEditing: (b: boolean) => void; detailed: boolean; setDetailed: (b: boolean) => void;
+  edit: { avoid: string[]; via: LocationOption[]; custom: Record<string, string> }; index: LocationOption[]; net: Network | null;
+  onAddVia: (o: LocationOption) => void; onRemoveVia: (i: number) => void; onRestore: (osm: string) => void; onReset: () => void;
+  canSave: boolean; onSave: (name: string) => void; saved: boolean; defaultName: string;
+}) {
+  const [name, setName] = useState(defaultName);
+  useEffect(() => setName(defaultName), [defaultName]);
+  const [justSaved, setJustSaved] = useState(false);
+  const label = (osm: string) => {
+    const e = net?.edges.find((x) => x.osm === osm);
+    return e ? edgeTitle(e) : osm;
+  };
+  const removed = [...new Map(edit.avoid.map((o) => [label(o), o])).entries()];
+  return (
+    <div className="route-editor">
+      <div className="link-row">
+        <button type="button" className={editing ? 'on' : ''} aria-pressed={editing} onClick={() => { setEditing(!editing); if (!editing) setDetailed(false); }}>✎ {editing ? 'Done editing' : 'Edit route'}</button>
+        <button type="button" className={detailed ? 'on' : ''} aria-pressed={detailed} onClick={() => setDetailed(!detailed)}>{detailed ? 'Show simple steps' : 'Show every junction'}</button>
+      </div>
+      {editing && (
+        <>
+          <p className="small muted">Remove a stage and PNS recalculates a route that avoids that lift or those pistes. Add stops to force the route through a lift, village or restaurant. Edited wording is shown and spoken exactly as you write it.</p>
+          {removed.length > 0 && (
+            <div className="small">
+              <strong>Removed stages:</strong>
+              <ul className="plain-list">{removed.map(([l, o]) => <li key={o}>{l} <button type="button" className="link-button" onClick={() => onRestore(o)}>put back</button></li>)}</ul>
+            </div>
+          )}
+          {edit.via.length > 0 && (
+            <div className="small">
+              <strong>Stops on the way:</strong>
+              <ol>{edit.via.map((v, i) => <li key={`${v.id}-${i}`}>{v.label} <button type="button" className="link-button" onClick={() => onRemoveVia(i)}>remove</button></li>)}</ol>
+            </div>
+          )}
+          <LocationPicker label="Add a stop on the way" value={null} index={index} onChange={(o) => o && onAddVia(o)} placeholder="A lift, piste, village or restaurant to pass through" />
+          {(removed.length > 0 || edit.via.length > 0 || Object.keys(edit.custom).length > 0) && <button type="button" onClick={onReset}>Undo all edits</button>}
+        </>
+      )}
+      <div className="save-row">
+        <input type="search" value={name} onChange={(e) => setName(e.target.value)} placeholder="Route name, e.g. Hotel to Eagle Nest" aria-label="Route name" />
+        <button type="button" className="button primary" disabled={!canSave} onClick={() => { onSave(name); setJustSaved(true); window.setTimeout(() => setJustSaved(false), 2500); }}>💾 {saved ? 'Update saved route' : 'Save route'}</button>
+      </div>
+      {justSaved && <p role="status" className="small">Saved on this device.</p>}
+    </div>
+  );
+}
+
+function SavedRoutes({ routes, onOpen, activeId }: { routes: SavedRoute[]; onOpen: (r: SavedRoute) => void; activeId: string | null }) {
+  if (!routes.length) return null;
+  return (
+    <section className="saved-routes">
+      <h2>My saved routes</h2>
+      <ul className="plain-list">
+        {routes.map((r) => (
+          <li key={r.id} className={`saved-route${r.id === activeId ? ' on' : ''}`}>
+            <div>
+              <strong>{r.name}</strong>
+              <div className="muted small">{r.start.label} → {r.destination.label} · {fmtDuration(r.summary.seconds)} · {fmtDistance(r.summary.metres)}{r.summary.lifts.length ? ` · ${r.summary.lifts.join(', ')}` : ''}{r.avoid.length ? ` · ${r.avoid.length} stage(s) removed` : ''}{r.via.length ? ` · ${r.via.length} stop(s)` : ''}</div>
+            </div>
+            <div className="link-row">
+              <button type="button" className="on" onClick={() => onOpen(r)}>Open</button>
+              <button type="button" className="danger" onClick={() => { if (window.confirm(`Delete saved route "${r.name}"?`)) deleteSavedRoute(r.id); }}>Delete</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">Saved routes are kept in this browser and recalculated from the current ski map when opened. Include them in Settings → Export backup to move them to another device.</p>
+    </section>
+  );
 }

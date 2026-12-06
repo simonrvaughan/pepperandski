@@ -99,3 +99,5 @@ add new items you discover. Permanent requirements are in AGENTS.md.
 - [ ] Native iOS companion (Capacitor + Swift) for audio ducking and background GPS: `docs/IOS-NATIVE.md`.
 - [ ] Review derived station links in busy hubs (e.g. Val Thorens centre) against the official map.
 - [ ] Wake Lock to keep the screen on during navigation.
+- [x] Lift-to-lift instructions, route editor (remove stage, stops, wording) and saved routes (2026-12-06).
+- [ ] Turn directions at lift exits come from mapped geometry; Simon recalls a left turn leaving Menuires where PNS says right. Check on the mountain; he can reword the step meanwhile.

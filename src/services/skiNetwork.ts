@@ -520,3 +520,34 @@ export function nearestFacilities(net: Network, starts: Anchor[], category: Faci
   if ('routes' in res) return { routes: res.routes.slice(0, limit) };
   return res;
 }
+
+// ---------- via stops ----------
+/** Join consecutive routes (A→B, B→C) into one A→C route. Intermediate access walks count in time and distance. */
+export function joinRoutes(parts: Route[]): Route {
+  if (parts.length === 1) return parts[0];
+  const first = parts[0], last = parts[parts.length - 1];
+  const legs = parts.flatMap((p) => p.legs);
+  const geometry = parts.flatMap((p) => p.geometry);
+  return {
+    mode: first.mode, legs, startAccess: first.startAccess, endAccess: last.endAccess,
+    seconds: parts.reduce((t, p) => t + p.seconds, 0), metres: parts.reduce((t, p) => t + p.metres, 0),
+    geometry, destination: last.destination,
+    usesDerivedLinks: legs.filter((l) => l.edge.kind === 'link').length,
+    difficulties: [...new Set(parts.flatMap((p) => p.difficulties))],
+  };
+}
+
+/** Route from start through each via point (in order) to the target. */
+export function routeVia(net: Network, starts: Anchor[], via: { label: string; point: LngLat }[], target: Target, o: RouteOptions): { routes: Route[] } | RouteFailure {
+  const parts: Route[] = [];
+  let from = starts;
+  for (const v of via) {
+    const res = routeToTargets(net, from, [{ label: v.label, anchors: endAnchors(net, v.point, 150) }], o);
+    if (!('routes' in res)) return { ...res, reason: `Cannot reach the stop "${v.label}": ${res.reason}` };
+    parts.push(res.routes[0]);
+    from = startAnchors(net, res.routes[0].destination.point, 150);
+  }
+  const res = routeToTargets(net, from, [target], o);
+  if (!('routes' in res)) return via.length ? { ...res, reason: `From the last stop: ${res.reason}` } : res;
+  return { routes: [joinRoutes([...parts, res.routes[0]])] };
+}
