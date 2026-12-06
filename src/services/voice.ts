@@ -24,6 +24,7 @@ export function voiceScore(v: Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'loca
   if (l === lang.toLowerCase()) s += 20; else if (l.startsWith(lang.slice(0, 2).toLowerCase())) s += 5; else return -1000;
   if (NATURAL.test(v.name)) s += 40;
   if (GOOD_NAMES.test(v.name)) s += 25;
+  if (/^(thomas|audrey|daniel)\b/i.test(v.name)) s += 5; // most natural on Apple devices
   if (ROBOTIC.test(v.name)) s -= 60;
   return s;
 }

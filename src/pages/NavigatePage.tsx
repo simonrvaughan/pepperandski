@@ -10,7 +10,7 @@ import {
 } from '../services/skiNetwork';
 import { buildCompactSteps, buildSteps, fmtDistance, fmtDuration, navUpdate, newNavState, remainingSeconds, simulatePosition, announce, type NavState, type Phrase, type Step } from '../services/navigation';
 import { buildLocationIndex, type LocationOption } from '../services/locations';
-import { examplePhrase, listVoices, rankedVoices, speak, speechAvailable, stopSpeech, textLang } from '../services/voice';
+import { examplePhrase, listVoices, rankedVoices, speak, voiceScore, speechAvailable, stopSpeech, textLang } from '../services/voice';
 import { deleteSavedRoute, saveRoute, updateSettings, useUserData, type SavedRoute } from '../state/userData';
 import { liveStatusLookup, useLiveStatus } from '../services/liftStatus';
 
@@ -689,8 +689,8 @@ function SavedRoutes({ routes, onOpen, activeId }: { routes: SavedRoute[]; onOpe
 function VoiceCompare({ current, voices }: { current: import('../state/userData').VoiceSettings; voices: SpeechSynthesisVoice[] }) {
   const options = useMemo(() => {
     void voices;
-    const fr = rankedVoices('fr-FR').slice(0, 6).map((v) => ({ style: 'en-FR' as const, v, label: `${v.name}: English with a French accent` }));
-    const en = rankedVoices('en-GB').slice(0, 3).map((v) => ({ style: 'en-GB' as const, v, label: `${v.name}: British English, names in French` }));
+    const fr = rankedVoices('fr-FR').filter((v) => voiceScore(v, 'fr-FR') > 0).slice(0, 6).map((v) => ({ style: 'en-FR' as const, v, label: `${v.name}: English with a French accent` }));
+    const en = rankedVoices('en-GB').filter((v) => voiceScore(v, 'en-GB') > 0).slice(0, 3).map((v) => ({ style: 'en-GB' as const, v, label: `${v.name}: British English, names in French` }));
     return [...fr, ...en];
   }, [voices]);
   if (!options.length) return null;
