@@ -1,14 +1,7 @@
 [
-  {
-    "id": "example-resort",
-    "name": "Example Resort (placeholder)",
-    "country": "TBC",
-    "location": null,
-    "baseAltitudeM": null,
-    "topAltitudeM": null,
-    "liftStatusProvider": null,
-    "verified": false,
-    "source": null,
-    "lastChecked": null
-  }
+  { "id": "les-menuires", "name": "Les Menuires", "country": "France", "location": null, "baseAltitudeM": null, "topAltitudeM": null, "liftStatusProvider": null, "verified": false, "source": "https://lesmenuires.com/", "lastChecked": null },
+  { "id": "val-thorens", "name": "Val Thorens", "country": "France", "location": null, "baseAltitudeM": null, "topAltitudeM": null, "liftStatusProvider": null, "verified": false, "source": "https://www.valthorens.com/", "lastChecked": null },
+  { "id": "saint-martin", "name": "Saint-Martin-de-Belleville", "country": "France", "location": null, "baseAltitudeM": null, "topAltitudeM": null, "liftStatusProvider": null, "verified": false, "source": "https://st-martin-belleville.com/", "lastChecked": null },
+  { "id": "meribel", "name": "Méribel", "country": "France", "location": null, "baseAltitudeM": null, "topAltitudeM": null, "liftStatusProvider": null, "verified": false, "source": "https://www.meribel.net/", "lastChecked": null },
+  { "id": "meribel-mottaret", "name": "Méribel-Mottaret", "country": "France", "location": null, "baseAltitudeM": null, "topAltitudeM": null, "liftStatusProvider": null, "verified": false, "source": "https://www.meribel.net/", "lastChecked": null }
 ]

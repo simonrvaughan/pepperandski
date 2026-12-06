@@ -1,33 +1,56 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import Logo from './Logo';
+import { useUserData } from '../state/userData';
 
-const links = [
-  { to: '/', label: 'Home' },
-  { to: '/resorts', label: 'Resorts' },
-  { to: '/restaurants', label: 'Restaurants' },
-  { to: '/routes', label: 'Ski routes' },
-  { to: '/planner', label: 'Route planner' },
-  { to: '/weather', label: 'Weather & lifts' },
-  { to: '/webcams', label: 'Webcams' },
+export const NAV = [
+  { to: '/', label: 'Home', icon: '⌂' },
+  { to: '/map', label: 'Piste map', icon: '🗺' },
+  { to: '/restaurants', label: 'Restaurants', icon: '🍽' },
+  { to: '/weather', label: 'Weather', icon: '⛅' },
+  { to: '/webcams', label: 'Webcams', icon: '📷' },
+  { to: '/plan', label: 'Plan my day', icon: '🧭' },
+  { to: '/holiday', label: 'My holiday', icon: '🎿' },
+  { to: '/settings', label: 'Settings', icon: '⚙' },
 ];
 
 export default function Layout() {
+  const { settings } = useUserData();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (settings.theme === 'system') delete root.dataset.theme;
+    else root.dataset.theme = settings.theme;
+  }, [settings.theme]);
+
   return (
     <div className="app">
       <header className="header">
-        <span className="brand">Pepper and Ski</span>
-        <nav>
-          {links.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.to === '/'}>
-              {l.label}
-            </NavLink>
-          ))}
-        </nav>
+        <Link to="/" className="brand" aria-label="PepperandSki home">
+          <Logo />
+          <span>
+            <span className="brand-name">
+              Pepper<span className="brand-and">and</span>Ski
+            </span>
+            <span className="brand-tagline">Ski · Eat · Explore</span>
+          </span>
+        </Link>
+        {settings.adminMode && <span className="admin-pill">Edit mode</span>}
       </header>
+      <nav className="nav" aria-label="Main">
+        {NAV.map((l) => (
+          <NavLink key={l.to} to={l.to} end={l.to === '/'}>
+            <span aria-hidden="true">{l.icon}</span> {l.label}
+          </NavLink>
+        ))}
+      </nav>
       <main className="main">
         <Outlet />
       </main>
       <footer className="footer">
-        Early development. Data marked <em>unverified</em> has not been checked and must not be relied on.
+        Information marked <em>official</em> comes from the restaurant or resort and has not yet been checked in person.
+        Anything marked <em>unverified</em> or <em>conflicting</em> must be checked before relying on it. Routes, lift
+        status and weather are not live yet.
       </footer>
     </div>
   );

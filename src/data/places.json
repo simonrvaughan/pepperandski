@@ -1,0 +1,24 @@
+[
+  {
+    "id": "belambra-neige-et-ciel",
+    "kind": "hotel",
+    "name": "Belambra Neige et Ciel",
+    "description": "Our hotel (half board). Club Belambra 'Neige et Ciel', Les Menuires, near La Croisette. Pistes and lifts about 200 m away; skiing in and out depends on snow cover.",
+    "altitudeM": 1850,
+    "mapPosition": null,
+    "verified": false,
+    "source": "https://www.belambra.fr/destinations/auvergne-rhone-alpes/club-les-menuires-neige-et-ciel-hiver",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "la-croisette",
+    "kind": "start-point",
+    "name": "La Croisette",
+    "description": "Les Menuires resort centre and main lift hub; alternative starting point.",
+    "altitudeM": null,
+    "mapPosition": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  }
+]

@@ -1,12 +1,14 @@
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
+import PisteMapPage from './pages/PisteMapPage';
 import RestaurantsPage from './pages/RestaurantsPage';
-import ResortsPage from './pages/ResortsPage';
-import RoutesPage from './pages/RoutesPage';
+import RestaurantPage from './pages/RestaurantPage';
 import WeatherPage from './pages/WeatherPage';
 import WebcamsPage from './pages/WebcamsPage';
-import RoutePlannerPage from './pages/RoutePlannerPage';
+import PlanMyDayPage from './pages/PlanMyDayPage';
+import MyHolidayPage from './pages/MyHolidayPage';
+import SettingsPage from './pages/SettingsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -14,12 +16,14 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
+        <Route path="map" element={<PisteMapPage />} />
         <Route path="restaurants" element={<RestaurantsPage />} />
-        <Route path="resorts" element={<ResortsPage />} />
-        <Route path="routes" element={<RoutesPage />} />
+        <Route path="restaurants/:id" element={<RestaurantPage />} />
         <Route path="weather" element={<WeatherPage />} />
         <Route path="webcams" element={<WebcamsPage />} />
-        <Route path="planner" element={<RoutePlannerPage />} />
+        <Route path="plan" element={<PlanMyDayPage />} />
+        <Route path="holiday" element={<MyHolidayPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
