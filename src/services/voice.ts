@@ -25,6 +25,7 @@ export function voiceScore(v: Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'loca
   if (NATURAL.test(v.name)) s += 40;
   if (GOOD_NAMES.test(v.name)) s += 25;
   if (/^(thomas|audrey|daniel)\b/i.test(v.name)) s += 5; // most natural on Apple devices
+  if (/^moira\b/i.test(v.name) && lang.startsWith('en')) s += 60; // Simon's chosen default English voice
   if (ROBOTIC.test(v.name)) s -= 60;
   return s;
 }
@@ -38,10 +39,34 @@ function pickVoice(lang: string, uri: string): SpeechSynthesisVoice | null {
 }
 
 /** Speak a phrase. Returns false when speech is unavailable or muted. */
+// iOS Safari garbage-collects utterances that nothing references, so they never play or end.
+let queued: SpeechSynthesisUtterance[] = [];
+let unlocked = false;
+/**
+ * iOS only lets a page speak after speech has started inside a tap. Speak a silent utterance on
+ * the first touch anywhere so later instructions (fired by GPS, not a tap) can be heard.
+ */
+export function unlockSpeechOnFirstTap() {
+  if (!speechAvailable() || unlocked) return;
+  const go = () => {
+    if (unlocked) return;
+    unlocked = true;
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+    window.removeEventListener('touchend', go, true);
+    window.removeEventListener('click', go, true);
+  };
+  window.addEventListener('touchend', go, true);
+  window.addEventListener('click', go, true);
+}
 export function speak(p: Phrase, s: VoiceSettings, onEnd?: () => void, forceVoiceURI?: string): boolean {
   if (!s.enabled || !speechAvailable()) return false;
   const synth = window.speechSynthesis;
-  synth.cancel();
+  // On iOS, cancel() on an idle synthesiser can swallow the next utterance: only cancel when busy.
+  if (synth.speaking || synth.pending) synth.cancel();
+  synth.resume();
+  queued = [];
   // Merge consecutive parts that use the same voice. "en-FR" reads the English sentence with a
   // French voice as one utterance: English words in a French accent, names pronounced in French.
   const chunks: { text: string; fr: boolean }[] = [];
@@ -59,10 +84,14 @@ export function speak(p: Phrase, s: VoiceSettings, onEnd?: () => void, forceVoic
     u.lang = c.fr ? 'fr-FR' : 'en-GB';
     const main = c.fr === (s.lang !== 'en-GB');
     const v = pickVoice(u.lang, main ? forceVoiceURI ?? s.voiceURI : '');
-    if (v) u.voice = v;
+    if (v) { u.voice = v; u.lang = v.lang; } // iOS uses lang to choose the voice too
     u.volume = Math.max(0, Math.min(1, s.volume));
     u.rate = Math.max(0.6, Math.min(1.4, s.rate));
-    if (i === list.length - 1 && onEnd) { u.onend = onEnd; u.onerror = onEnd; }
+    if (i === list.length - 1) {
+      const done = () => { queued = []; onEnd?.(); };
+      u.onend = done; u.onerror = done;
+    }
+    queued.push(u);
     synth.speak(u);
   });
   return list.length > 0;
