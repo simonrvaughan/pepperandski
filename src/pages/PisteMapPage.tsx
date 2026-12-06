@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PisteMapViewer, { type MapMarker } from '../components/PisteMapViewer';
 import RestaurantPanel from '../components/RestaurantPanel';
-import NumberBadge from '../components/NumberBadge';
 import { displayName, getRestaurant, pisteMap, places, restaurants } from '../data';
 import { setMapPosition, useUserData } from '../state/userData';
 import { readPrivateMap, savePrivateMap, removePrivateMap } from '../services/privateMap';
@@ -23,7 +22,7 @@ export default function PisteMapPage() {
   const [focusId, setFocusId] = useState<string | null>(selectedId);
   const [showRestaurants, setShowRestaurants] = useState(true);
   const [showPlaces, setShowPlaces] = useState(true);
-  const [showLabels, setShowLabels] = useState(true);
+  const [showLabels, setShowLabels] = useState(false);
   const [placingId, setPlacingId] = useState<string | null>(null);
   const admin = data.settings.adminMode;
   const [localMap, setLocalMap] = useState<typeof pisteMap | null>(null);
@@ -86,9 +85,8 @@ export default function PisteMapPage() {
         out.push({
           id: r.id,
           kind: 'restaurant',
-          label: r.nickname ? `${r.nickname}` : r.name,
-          glyph: r.nickname === 'Eagle Nest' ? '🦅' : String(r.number),
-          eagle: r.nickname === 'Eagle Nest',
+          label: r.nickname ? `${r.nickname} (${r.name})` : r.name,
+          glyph: String(r.number),
           pos,
           visited: mine.visited,
           favourite: mine.favourite,
@@ -182,7 +180,8 @@ export default function PisteMapPage() {
         )}
       </div>
 
-      <h2>Restaurants on the map</h2>
+      <h2>Restaurant key</h2>
+      <p className="small">Hover over a number to see its name, or tap to open details. Select a restaurant below to locate it.</p>
       <p className="notice">Restaurant pins are provisional planning locations, not verified navigation points. Check official access and live piste status before skiing. All eleven restaurants have provisional pins; exact positions remain subject to review.</p>
       <div className="marker-list">
         {restaurants.map((r) => {
@@ -194,7 +193,7 @@ export default function PisteMapPage() {
               className={`marker-list-item${r.id === selectedId ? ' on' : ''}${placed ? '' : ' unplaced'}`}
               onClick={() => (placed ? focus(r.id) : select(r.id))}
             >
-              <NumberBadge r={r} size="sm" /> {displayName(r, false)}
+              <span className="map-key-number">{r.number}</span> {r.nickname === 'Eagle Nest' ? `🦅 ${r.nickname} (${r.name})` : displayName(r, false)}
               {!placed && <span className="muted small"> · not positioned yet</span>}
             </button>
           );

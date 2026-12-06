@@ -324,3 +324,19 @@ textarea.code { font-family: ui-monospace, monospace; font-size: 0.8rem; margin:
   .panel-col { max-height: 58dvh; }
   .panel .photo { aspect-ratio: 16 / 4; }
 }
+
+/* Compact piste-map markers and matching restaurant key */
+.map-shell .marker.restaurant .marker-dot, .map-key-number {
+  width: 22px; height: 22px; min-width: 22px; box-sizing: border-box;
+  border: 2px solid #c71920; border-radius: 50%; background: #fff;
+  color: #171717; font-size: 12px; font-weight: 800; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: none; flex-shrink: 0;
+}
+.map-shell .marker.restaurant { width: 28px; height: 28px; padding: 0; min-height: 0; }
+.map-shell .marker.restaurant.selected .marker-dot { box-shadow: 0 0 0 2px #ffb14b; }
+.map-shell .marker.restaurant.visited .marker-dot { background: #e1f5e7; }
+.map-shell .marker .marker-label { left: 100%; pointer-events: none; }
+.map-shell .marker .hover-only { display: none; }
+.map-shell .marker:hover, .map-shell .marker:focus-visible { z-index: 10; }
+.map-shell .marker:hover .hover-only, .map-shell .marker:focus-visible .hover-only { display: block; }
