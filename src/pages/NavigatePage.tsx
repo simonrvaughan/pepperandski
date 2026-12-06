@@ -608,7 +608,10 @@ function useVoices() {
     if (!speechAvailable()) return;
     const h = () => setVoices(listVoices());
     window.speechSynthesis.addEventListener('voiceschanged', h);
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', h);
+    // Safari sometimes fills the list without firing voiceschanged after mount: poll briefly as a fallback.
+    let n = 0;
+    const timer = window.setInterval(() => { h(); if (++n > 10 || window.speechSynthesis.getVoices().length) window.clearInterval(timer); }, 300);
+    return () => { window.clearInterval(timer); window.speechSynthesis.removeEventListener('voiceschanged', h); };
   }, []);
   return voices;
 }
