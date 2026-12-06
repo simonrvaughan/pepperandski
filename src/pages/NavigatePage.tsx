@@ -10,7 +10,7 @@ import {
 } from '../services/skiNetwork';
 import { buildCompactSteps, buildSteps, fmtDistance, fmtDuration, navUpdate, newNavState, remainingSeconds, simulatePosition, announce, type NavState, type Phrase, type Step } from '../services/navigation';
 import { buildLocationIndex, type LocationOption } from '../services/locations';
-import { listVoices, speak, speechAvailable, stopSpeech } from '../services/voice';
+import { examplePhrase, listVoices, speak, speechAvailable, stopSpeech, textLang } from '../services/voice';
 import { deleteSavedRoute, saveRoute, updateSettings, useUserData, type SavedRoute } from '../state/userData';
 import { liveStatusLookup, useLiveStatus } from '../services/liftStatus';
 
@@ -150,7 +150,7 @@ export default function NavigatePage() {
     let res: { routes: Route[] } | RouteFailure;
     if (d.kind === 'nearest') res = nearestFacilities(net, st.anchors, d.cat, o, 5);
     else {
-      const target: Target = { label: d.option.label, anchors: d.option.category ? facilityAnchors(net, d.option, d.option.category) : endAnchors(net, [d.option.lon, d.option.lat], 150) };
+      const target: Target = { label: d.option.label.replace(/^\d+\.\s*/, ''), anchors: d.option.category ? facilityAnchors(net, d.option, d.option.category) : endAnchors(net, [d.option.lon, d.option.lat], 150) };
       res = edit.via.length ? routeVia(net, st.anchors, edit.via.map((v) => ({ label: v.label, point: [v.lon, v.lat] as [number, number] })), target, o) : routeToTargets(net, st.anchors, [target], o);
     }
     setResult({ ...res, startLabel: st.label });
@@ -268,7 +268,7 @@ export default function NavigatePage() {
   const say = (p: Phrase) => { setLastPhrase(p); speak(p, s.voice); };
 
   const handleFix = (f: { lat: number; lon: number; accuracy: number; heading?: number | null; speed?: number | null }, r: Route) => {
-    const u = navUpdate(r, steps, navState.current, f, s.voice.lang);
+    const u = navUpdate(r, steps, navState.current, f, textLang(s.voice.lang));
     setNavInfo(u);
     for (const p of u.speak) say(p);
     if (u.reroute && net) reroute(f);
@@ -320,7 +320,7 @@ export default function NavigatePage() {
     setNavigating(true);
     if (simulate) { setSim({ running: true, elapsed: 0, factor: 5, override: null }); }
     else { stopSim(); startGps(); }
-    if (steps[1]) say(announce(steps[1], 0, s.voice.lang));
+    if (steps[1]) say(announce(steps[1], 0, textLang(s.voice.lang)));
   };
   const deviate = () => {
     if (!net || !route || !simPos) return;
@@ -488,13 +488,14 @@ export default function NavigatePage() {
       <h2>Voice guidance</h2>
       <div className="voice-controls">
         <label className="switch"><input type="checkbox" checked={s.voice.enabled} onChange={(e) => { updateSettings({ voice: { ...s.voice, enabled: e.target.checked } }); if (!e.target.checked) stopSpeech(); }} /> Spoken directions {s.voice.enabled ? '' : '(muted)'}</label>
-        <label>Language <select value={s.voice.lang} onChange={(e) => updateSettings({ voice: { ...s.voice, lang: e.target.value as 'en-GB' | 'fr-FR', voiceURI: '' } })}><option value="en-GB">British English</option><option value="fr-FR">Français</option></select></label>
-        <label>Voice <select value={s.voice.voiceURI} onChange={(e) => updateSettings({ voice: { ...s.voice, voiceURI: e.target.value } })}><option value="">Default</option>{voices.filter((v) => v.lang.startsWith(s.voice.lang.slice(0, 2))).map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}</select></label>
-        <label className="switch"><input type="checkbox" checked={s.voice.frenchNames} onChange={(e) => updateSettings({ voice: { ...s.voice, frenchNames: e.target.checked } })} /> French pronunciation for lift and piste names</label>
+        <label>Language <select value={s.voice.lang} onChange={(e) => updateSettings({ voice: { ...s.voice, lang: e.target.value as 'en-GB' | 'en-FR' | 'fr-FR', voiceURI: '' } })}><option value="en-FR">English with a French accent</option><option value="en-GB">British English</option><option value="fr-FR">Français</option></select></label>
+        <label>Voice <select value={s.voice.voiceURI} onChange={(e) => updateSettings({ voice: { ...s.voice, voiceURI: e.target.value } })}><option value="">Default</option>{voices.filter((v) => v.lang.startsWith(s.voice.lang === 'en-GB' ? 'en' : 'fr')).map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}</select></label>
+        {s.voice.lang === 'en-GB' && <label className="switch"><input type="checkbox" checked={s.voice.frenchNames} onChange={(e) => updateSettings({ voice: { ...s.voice, frenchNames: e.target.checked } })} /> French pronunciation for lift and piste names</label>}
+        {s.voice.lang === 'en-FR' && <p className="muted small">English directions read by a French voice, so lift and piste names sound French. On iPhone and Mac the best French voices are Thomas, Amélie or Audrey (Enhanced/Premium): Settings → Accessibility → Spoken Content → Voices → French to download them.</p>}
         <label>Volume <input type="range" min={0.2} max={1} step={0.1} value={s.voice.volume} onChange={(e) => updateSettings({ voice: { ...s.voice, volume: Number(e.target.value) } })} /></label>
         <label>Speed <input type="range" min={0.7} max={1.3} step={0.1} value={s.voice.rate} onChange={(e) => updateSettings({ voice: { ...s.voice, rate: Number(e.target.value) } })} /></label>
         <div className="link-row">
-          <button type="button" disabled={!speechAvailable()} onClick={() => speak(s.voice.lang === 'fr-FR' ? { parts: [{ text: 'Dans 150 mètres, prenez le télésiège ' }, { text: 'Bruyères 1', name: true }, { text: '.' }] } : { parts: [{ text: 'In 150 metres, take the ' }, { text: 'Bruyères 1', name: true }, { text: ' chairlift.' }] }, { ...s.voice, enabled: true })}>🔊 Test voice</button>
+          <button type="button" className="on" disabled={!speechAvailable()} onClick={() => speak(examplePhrase(s.voice.lang), { ...s.voice, enabled: true })}>🔊 Hear an example</button>
           <button type="button" disabled={!lastPhrase} onClick={() => lastPhrase && speak(lastPhrase, { ...s.voice, enabled: true })}>↺ Repeat last instruction</button>
         </div>
         <p className="muted small">{speechAvailable() ? 'Speech uses your browser’s voices. Volume and voice choice depend on the device; on iPhone the voice plays through your headphones but the website cannot lower or pause your music. Keep the screen on and Safari in front while navigating.' : 'Speech synthesis is not available in this browser.'}</p>

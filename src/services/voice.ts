@@ -26,19 +26,22 @@ export function speak(p: Phrase, s: VoiceSettings, onEnd?: () => void): boolean 
   if (!s.enabled || !speechAvailable()) return false;
   const synth = window.speechSynthesis;
   synth.cancel();
-  // Merge consecutive parts that use the same voice.
+  // Merge consecutive parts that use the same voice. "en-FR" reads the English sentence with a
+  // French voice as one utterance: English words in a French accent, names pronounced in French.
   const chunks: { text: string; fr: boolean }[] = [];
   for (const part of p.parts) {
-    const fr = s.lang === 'fr-FR' || (s.frenchNames && !!part.name);
+    const fr = s.lang !== 'en-GB' || (s.frenchNames && !!part.name);
     const last = chunks[chunks.length - 1];
     if (last && last.fr === fr) last.text += part.text;
     else chunks.push({ text: part.text, fr });
   }
+  // never read emoji aloud (e.g. the eagle in "🦅 Eagle Nest")
+  for (const c of chunks) c.text = c.text.replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').replace(/\s{2,}/g, ' ');
   const list = chunks.filter((c) => c.text.trim());
   list.forEach((c, i) => {
     const u = new SpeechSynthesisUtterance(c.text);
     u.lang = c.fr ? 'fr-FR' : 'en-GB';
-    const v = pickVoice(u.lang, c.fr === (s.lang === 'fr-FR') ? s.voiceURI : '');
+    const v = pickVoice(u.lang, c.fr === (s.lang !== 'en-GB') ? s.voiceURI : '');
     if (v) u.voice = v;
     u.volume = Math.max(0, Math.min(1, s.volume));
     u.rate = Math.max(0.6, Math.min(1.4, s.rate));
@@ -48,3 +51,12 @@ export function speak(p: Phrase, s: VoiceSettings, onEnd?: () => void): boolean 
   return list.length > 0;
 }
 export const stopSpeech = () => { if (speechAvailable()) window.speechSynthesis.cancel(); };
+
+/** The language instructions are written in (en-FR is English text with a French voice). */
+export const textLang = (lang: VoiceSettings['lang']): 'en-GB' | 'fr-FR' => (lang === 'fr-FR' ? 'fr-FR' : 'en-GB');
+
+/** Sample instruction for "Hear an example" (real Les Menuires names). */
+export function examplePhrase(lang: VoiceSettings['lang']) {
+  if (lang === 'fr-FR') return { parts: [{ text: 'Dans 150 mètres, prenez le télésiège ' }, { text: 'Bruyères 1', name: true }, { text: '. En haut, tournez à droite et descendez par la piste ' }, { text: 'Montagnette', name: true }, { text: ' jusqu’au télésiège ' }, { text: 'Mont de la Chambre', name: true }, { text: '.' }] };
+  return { parts: [{ text: 'In 150 metres, take the ' }, { text: 'Bruyères 1', name: true }, { text: ' chairlift up. At the top, turn right and ski down ' }, { text: 'Montagnette', name: true }, { text: ' to the ' }, { text: 'Mont de la Chambre', name: true }, { text: ' chairlift.' }] };
+}
