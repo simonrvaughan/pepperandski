@@ -21,51 +21,59 @@ const ENDPOINTS = [
   'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
 ];
-const b = `(${BBOX})`;
-const query = `[out:json][timeout:600][maxsize:1073741824];
+// Split into small requests: one big query times out on the public Overpass servers.
+const [S, W, N, E] = BBOX.split(',').map(Number);
+const TILES = [];
+for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+  const s = S + ((N - S) * i) / 3, n = S + ((N - S) * (i + 1)) / 3;
+  const w = W + ((E - W) * j) / 3, e = W + ((E - W) * (j + 1)) / 3;
+  TILES.push(`(${s.toFixed(4)},${w.toFixed(4)},${n.toFixed(4)},${e.toFixed(4)})`);
+}
+const linesQuery = (b) => `[out:json][timeout:180];
 (
-  way["piste:type"~"^(downhill|connection|sled|nordic|hike|skitour)$"]${b};
+  way["piste:type"~"^(downhill|connection)$"]${b};
   way["aerialway"]${b};
-)->.lines;
+);
+out body geom;`;
+const poiQuery = (b) => `[out:json][timeout:180];
 (
-  node["aerialway"~"^(station|pylon)$"]["name"]${b};
   node["aerialway"="station"]${b};
   way["aerialway"="station"]${b};
-  nwr["amenity"~"^(restaurant|cafe|bar|fast_food|pub|toilets|first_aid|clinic|doctors|hospital|pharmacy|ticket|bus_station|ski_school|ski_rental|police|ambulance_station)$"]${b};
-  nwr["emergency"~"^(first_aid|ambulance_station|rescue_station|mountain_rescue|defibrillator|phone)$"]${b};
-  nwr["tourism"~"^(information|hotel|chalet|apartment|alpine_hut|wilderness_hut|guest_house|hostel)$"]${b};
-  nwr["shop"~"^(ticket|ski|sports)$"]${b};
-  nwr["highway"="bus_stop"]${b};
-  nwr["public_transport"="platform"]${b};
+  nwr["amenity"~"^(restaurant|cafe|bar|fast_food|pub|toilets|first_aid|clinic|doctors|hospital|pharmacy|ticket|bus_station|ski_school|ski_rental|ambulance_station)$"]${b};
+  nwr["emergency"~"^(first_aid|ambulance_station|rescue_station|mountain_rescue|defibrillator)$"]${b};
+  nwr["tourism"~"^(information|hotel|chalet|apartment|alpine_hut|guest_house|hostel)$"]${b};
+  nwr["shop"~"^(ticket|ski)$"]${b};
+  node["highway"="bus_stop"]${b};
   nwr["place"~"^(village|hamlet|locality|town|neighbourhood|isolated_dwelling)$"]${b};
-  nwr["landuse"="winter_sports"]${b};
-  nwr["site"="piste"]${b};
-  nwr["natural"~"^(peak|saddle)$"]["name"]${b};
-)->.pois;
-rel["piste:type"]${b}->.rels;
-.lines out body geom;
-.pois out body center;
-.rels out body;`;
+  node["natural"~"^(peak|saddle)$"]["name"]${b};
+);
+out body center;`;
+const relQuery = (b) => `[out:json][timeout:180];
+rel["piste:type"="downhill"]${b};
+out body;`;
 
-async function overpass() {
+async function overpass(query, label) {
   let lastError;
-  for (const url of ENDPOINTS) {
-    for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    for (const url of ENDPOINTS) {
       try {
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'User-Agent': 'PepperandSki ski-network importer (github.com/simonrvaughan/pepperandski)' },
+          headers: { 'User-Agent': 'PepperandSki ski-network importer (github.com/simonrvaughan/pepperandski)', Accept: 'application/json' },
           body: new URLSearchParams({ data: query }),
-          signal: AbortSignal.timeout(900_000),
+          signal: AbortSignal.timeout(300_000),
         });
-        if (!res.ok) throw new Error(`${url} HTTP ${res.status}`);
-        const raw = await res.json();
+        const text = await res.text();
+        if (!res.ok) throw new Error(`${url} HTTP ${res.status}: ${text.slice(0, 200)}`);
+        let raw;
+        try { raw = JSON.parse(text); } catch { throw new Error(`${url} non-JSON: ${text.replace(/\s+/g, ' ').slice(0, 300)}`); }
         if (!Array.isArray(raw.elements) || raw.remark) throw new Error(`${url} incomplete: ${raw.remark ?? 'no elements'}`);
+        console.log(`${label}: ${raw.elements.length} elements from ${url}`);
         return { url, raw };
       } catch (e) {
         lastError = e;
-        console.warn(String(e));
-        await new Promise((r) => setTimeout(r, 15_000 * (attempt + 1)));
+        console.warn(`${label}: ${e}`);
+        await new Promise((r) => setTimeout(r, 10_000 * (attempt + 1)));
       }
     }
   }
@@ -104,9 +112,22 @@ async function elevations(points) {
 
 const key = (lat, lon) => `${lat.toFixed(5)},${lon.toFixed(5)}`;
 
-const { url, raw } = await overpass();
+const seen = new Map();
+let url = null, stamp = null;
+const jobs = [...TILES.map((t, i) => [linesQuery(t), `lines ${i + 1}/9`]), ...TILES.map((t, i) => [poiQuery(t), `pois ${i + 1}/9`]), [relQuery(`(${BBOX})`), 'relations']];
+for (const [q, label] of jobs) {
+  const r = await overpass(q, label);
+  url = r.url; stamp = r.raw.osm3s?.timestamp_osm_base ?? stamp;
+  for (const el of r.raw.elements) {
+    const k = `${el.type}/${el.id}`;
+    const prev = seen.get(k);
+    if (!prev || (el.geometry && !prev.geometry)) seen.set(k, el);
+  }
+  await new Promise((r) => setTimeout(r, 3000));
+}
+const raw = { elements: [...seen.values()], osm3s: { timestamp_osm_base: stamp } };
 const lines = raw.elements.filter((e) => e.type === 'way' && e.geometry && (e.tags?.['piste:type'] || e.tags?.aerialway));
-console.log(`Overpass ${url}: ${raw.elements.length} elements, ${lines.length} piste/lift ways`);
+console.log(`Overpass: ${raw.elements.length} elements, ${lines.length} piste/lift ways`);
 if (lines.length < 300) throw new Error('Suspiciously few piste/lift ways; refusing to write partial data');
 
 const points = new Map();
