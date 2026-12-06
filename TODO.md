@@ -94,7 +94,7 @@ add new items you discover. Permanent requirements are in AGENTS.md.
 - [ ] Field test on the iPhone in resort: GPS accuracy, map matching, voice through headphones.
 - [ ] Live status: needs written permission or a licensed Skiplan feed (`docs/LIVE-STATUS.md`). Decision for Simon.
 - [ ] Lift opening/last-lift times: not in OSM; only available with a permitted official feed.
-- [ ] Panorama route overlay: needs manually calibrated control points on the private map.
+- [x] Panorama route overlay (Navigate > Official piste map): thin-plate spline through 44 hand-read control points in src/data/panorama-calibration.json; held-out error ~100 px of 6000. Add more control points (Courchevel, Orelle, Saint Martin upper) to improve it.
 - [ ] Facility opening hours: OSM `opening_hours` shown as text; not parsed into "open now".
 - [ ] Native iOS companion (Capacitor + Swift) for audio ducking and background GPS: `docs/IOS-NATIVE.md`.
 - [ ] Review derived station links in busy hubs (e.g. Val Thorens centre) against the official map.

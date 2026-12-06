@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import GeoMap from '../components/GeoMap';
+import PanoramaRouteMap from '../components/PanoramaRouteMap';
 import LocationPicker from '../components/LocationPicker';
 import { displayName, holiday, restaurants } from '../data';
 import navLocations from '../data/nav-locations.json';
@@ -340,6 +341,8 @@ export default function NavigatePage() {
   const voices = useVoices();
   const posForMap = simPos ? { ...simPos, simulated: true } : fix ? { lat: fix.coords.latitude, lon: fix.coords.longitude, accuracy: fix.coords.accuracy, heading: fix.coords.heading } : null;
   const [recentre, setRecentre] = useState(0);
+  const [mapKind, setMapKind] = useState<'geo' | 'official'>(() => (localStorage.getItem('pns-nav-map') === 'official' ? 'official' : 'geo'));
+  useEffect(() => { localStorage.setItem('pns-nav-map', mapKind); }, [mapKind]);
   const quick = (cat: FacilityCategory) => { const d: Dest = { kind: 'nearest', cat }; setDest(d); setOverridePrefs(null); setRouteEdit(emptyEdit); setSavedId(null); setParams({ destination: `nearest-${cat}` }, { replace: true }); calculate(d, null, emptyEdit); };
   const returnToHotel = () => {
     const hotel = favourites.find((f) => f.id === 'hotel');
@@ -373,7 +376,7 @@ export default function NavigatePage() {
             placeholder="Reberty 2000, La Croisette, a lift, piste or 45.30, 6.54"
             extraButtons={<>
               <button type="button" onClick={() => { setStart(null); setGpsStart(null); setParams((p) => { p.set('start', '1'); return p; }, { replace: true }); startGps(); }}>{denied ? 'Ask for location again' : '📍 Use my location'}</button>
-              <button type="button" className={pickOnMap ? 'on' : ''} aria-pressed={pickOnMap} onClick={() => setPickOnMap((x) => !x)}>{pickOnMap ? 'Tap the map now…' : '🗺 Pick on map'}</button>
+              <button type="button" className={pickOnMap ? 'on' : ''} aria-pressed={pickOnMap} onClick={() => { setMapKind('geo'); setPickOnMap((x) => !x); }}>{pickOnMap ? 'Tap the map now…' : '🗺 Pick on map'}</button>
             </>}
           />
           <LocationPicker
@@ -402,7 +405,20 @@ export default function NavigatePage() {
         </div>
 
         <div className="nav-map">
-          <GeoMap
+          <div className="segmented" role="group" aria-label="Map type">
+            <button type="button" className={mapKind === 'geo' ? 'on' : ''} onClick={() => setMapKind('geo')}>Geographic map</button>
+            <button type="button" className={mapKind === 'official' ? 'on' : ''} onClick={() => setMapKind('official')}>Official piste map</button>
+          </div>
+          {mapKind === 'official' ? (
+            <PanoramaRouteMap
+              route={route}
+              progress={navInfo?.progress ?? 0}
+              start={gpsStart ?? start}
+              destination={route ? { lat: route.destination.point[1], lon: route.destination.point[0], label: route.destination.label } : dest?.kind === 'place' ? dest.option : null}
+              position={posForMap}
+              follow={navigating}
+            />
+          ) : <GeoMap
             network={net}
             route={route}
             progress={navInfo?.progress ?? 0}
@@ -412,7 +428,7 @@ export default function NavigatePage() {
             follow={navigating}
             recentreToken={recentre}
             onMapClick={pickOnMap ? (lat, lon) => { chooseStart({ id: `m:${lat},${lon}`, label: `Map point ${lat.toFixed(4)}, ${lon.toFixed(4)}`, detail: 'Chosen on the map', kind: 'map', lat, lon }); setPickOnMap(false); } : undefined}
-          />
+          />}
           <div className="map-buttons">
             <button type="button" onClick={() => setRecentre((x) => x + 1)}>⌖ Recentre</button>
             {route && <button type="button" onClick={() => { setResult(null); stopSim(); setNavigating(false); }}>✕ Clear route</button>}

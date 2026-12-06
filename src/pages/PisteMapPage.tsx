@@ -8,7 +8,7 @@ import { readPrivateMap, savePrivateMap, removePrivateMap } from '../services/pr
 import type { MapPosition } from '../types';
 
 const FUTURE_LAYERS = [
-  ['Route overlay (needs calibrated panorama paths)', 'later'],
+  ['Route overlay', 'on the Navigate page (Official piste map)'],
   ['Lift status', 'no official feed yet'],
   ['Piste closures', 'no official feed yet'],
   ['Webcams', 'Phase 2'],
