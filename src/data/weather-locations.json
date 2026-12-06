@@ -1,0 +1,12 @@
+[
+  {
+    "id": "example-resort-summit",
+    "resortId": "example-resort",
+    "label": "Summit (placeholder)",
+    "location": null,
+    "altitudeM": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  }
+]

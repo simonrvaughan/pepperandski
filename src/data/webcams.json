@@ -1,0 +1,12 @@
+[
+  {
+    "id": "example-webcam",
+    "resortId": "example-resort",
+    "label": "Webcam (placeholder)",
+    "imageUrl": null,
+    "pageUrl": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  }
+]

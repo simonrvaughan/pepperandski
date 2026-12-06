@@ -1,0 +1,16 @@
+[
+  {
+    "id": "example-route",
+    "name": "Example route to lunch (placeholder)",
+    "resortId": "example-resort",
+    "difficulty": "blue",
+    "legs": [
+      { "type": "lift", "name": "Lift TBC" },
+      { "type": "piste", "name": "Piste TBC" }
+    ],
+    "endsAtRestaurantId": "example-restaurant",
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  }
+]

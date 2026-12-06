@@ -1,0 +1,14 @@
+[
+  {
+    "id": "example-resort",
+    "name": "Example Resort (placeholder)",
+    "country": "TBC",
+    "location": null,
+    "baseAltitudeM": null,
+    "topAltitudeM": null,
+    "liftStatusProvider": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  }
+]

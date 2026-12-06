@@ -1,0 +1,18 @@
+:root { --ink: #16323c; --petrol: #1f4e5f; --snow: #f6f9fb; --pepper: #c0392b; font-family: system-ui, sans-serif; color: var(--ink); background: var(--snow); }
+body { margin: 0; }
+.header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 0.75rem 1rem; background: var(--petrol); color: #fff; }
+.brand { font-weight: 700; }
+.header nav { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.header a { color: #dfeef3; text-decoration: none; }
+.header a.active { color: #fff; border-bottom: 2px solid var(--pepper); }
+.main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+.footer { padding: 1rem; font-size: 0.85rem; text-align: center; color: #557; }
+.card { background: #fff; border-radius: 8px; padding: 0.75rem 1rem; margin: 0.75rem 0; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
+.card h3 { margin: 0 0 0.5rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 0.1rem 0.4rem; border-radius: 4px; }
+.badge.ok { background: #d8f3e0; color: #1d6b38; }
+.badge.warn { background: #fff1cc; color: #7a5600; }
+.difficulty { text-transform: capitalize; font-weight: 600; }
+.difficulty.green { color: #1d8a3a; } .difficulty.blue { color: #1b5fbf; } .difficulty.red { color: #c0392b; } .difficulty.black { color: #111; }
+.error { color: var(--pepper); }
+img { max-width: 100%; }

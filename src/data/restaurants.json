@@ -1,0 +1,16 @@
+[
+  {
+    "id": "example-restaurant",
+    "name": "Example Mountain Restaurant (placeholder)",
+    "resortId": "example-resort",
+    "setting": "on-piste",
+    "location": null,
+    "cuisine": [],
+    "menuFile": null,
+    "imageFile": null,
+    "nearestPiste": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  }
+]
