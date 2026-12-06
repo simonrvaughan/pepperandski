@@ -150,7 +150,7 @@ export default function NavigatePage() {
       const hotel = favourites.find((f) => f.id === 'hotel');
       if (hotel) {
         const back = routeToTargets(net, endAnchors(net, res.routes[0].destination.point, 250).length ? startAnchors(net, res.routes[0].destination.point, 250) : [], [{ label: hotel.label, anchors: facilityAnchors(net, hotel, 'hotel') }], o);
-        setReturnTrip('routes' in back ? `Return to hotel is possible: about ${fmtDuration(back.routes[0].seconds)} via ${[...new Set(back.routes[0].legs.filter((l) => l.edge.name).map((l) => l.edge.name))].slice(0, 4).join(', ')}.` : `Return to hotel: ${back.reason}`);
+        setReturnTrip('routes' in back ? `Return to hotel is possible: about ${fmtDuration(back.routes[0].seconds)} via ${[...new Set(back.routes[0].legs.filter((l) => l.edge.kind === 'lift' && l.edge.name).map((l) => l.edge.name))].join(', ') || 'pistes only'}.` : `Return to hotel: ${back.reason}`);
       }
     }
   };
@@ -392,14 +392,6 @@ export default function NavigatePage() {
         </div>
       )}
 
-      {route && result && 'routes' in result && (
-        <RouteView
-          route={route} steps={steps} result={result} chosen={chosen} setChosen={setChosen} returnTrip={returnTrip} overridden={!!overridePrefs}
-          navInfo={navigating ? navInfo : null}
-          onMarkClosed={(osm) => { updateSettings({ manualClosures: [...new Set([...s.manualClosures, osm])] }); }}
-        />
-      )}
-
       {route && (
         <div className="nav-actions">
           {!navigating ? (
@@ -412,13 +404,21 @@ export default function NavigatePage() {
               {sim && <span className="sim-badge" role="status">SIMULATION ACTIVE · not your real position</span>}
               {sim && <button type="button" onClick={() => setSim((x) => (x ? { ...x, running: !x.running } : x))}>{sim.running ? '⏸ Pause' : '▶ Resume'}</button>}
               {sim && <button type="button" onClick={() => { navState.current = newNavState(Date.now()); setSim((x) => (x ? { ...x, elapsed: 0, override: null, running: true } : x)); }}>⟲ Restart</button>}
-              {sim && <label>Speed <select value={sim.factor} onChange={(e) => setSim((x) => (x ? { ...x, factor: Number(e.target.value) } : x))}><option value={1}>Real time</option><option value={5}>5×</option><option value={20}>20×</option><option value={60}>60×</option></select></label>}
+              {sim && <label className="small">Speed <select value={sim.factor} onChange={(e) => setSim((x) => (x ? { ...x, factor: Number(e.target.value) } : x))}><option value={1}>Real time</option><option value={5}>5×</option><option value={20}>20×</option><option value={60}>60×</option></select></label>}
               {sim && <button type="button" onClick={deviate}>↯ Simulate a wrong turn</button>}
               <button type="button" onClick={() => { setNavigating(false); stopSim(); stopSpeech(); }}>■ Stop navigation</button>
             </>
           )}
         </div>
       )}
+      {route && result && 'routes' in result && (
+        <RouteView
+          route={route} steps={steps} result={result} chosen={chosen} setChosen={setChosen} returnTrip={returnTrip} overridden={!!overridePrefs}
+          navInfo={navigating ? navInfo : null}
+          onMarkClosed={(osm) => { updateSettings({ manualClosures: [...new Set([...s.manualClosures, osm])] }); }}
+        />
+      )}
+
       {rerouteMsg && <p role="status" className="small">{rerouteMsg}</p>}
 
       <h2>Voice guidance</h2>

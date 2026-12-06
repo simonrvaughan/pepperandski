@@ -71,13 +71,13 @@ export function buildSteps(net: Network | null, route: Route, startLabel: string
   let at = 0;
   steps.push(blank('start', startLabel, at, `Start at ${startLabel}.`));
   if (route.startAccess) {
-    steps.push({ ...blank('access', null, at, `Walk or skate about ${fmtDistance(route.startAccess.metres)} to the ski network (straight-line estimate, not a mapped path).`), metres: route.startAccess.metres, seconds: route.startAccess.seconds, derived: true });
+    steps.push({ ...blank('access', null, at, `Walk or skate about ${fmtDistance(route.startAccess.metres)} to the ski network (straight-line estimate, not a mapped path).`), metres: route.startAccess.metres, seconds: route.startAccess.seconds, derived: false });
     at += route.startAccess.metres;
   }
   const groups: Leg[][] = [];
   for (const l of route.legs) {
     const last = groups[groups.length - 1]?.[0];
-    const same = last && last.edge.kind === l.edge.kind && last.edge.kind !== 'lift' && last.edge.name === l.edge.name && last.edge.difficulty === l.edge.difficulty && (l.edge.name != null || last.edge.osm === l.edge.osm);
+    const same = last && last.edge.kind === l.edge.kind && last.edge.kind !== 'lift' && last.edge.name === l.edge.name && last.edge.difficulty === l.edge.difficulty;
     if (same) groups[groups.length - 1].push(l);
     else groups.push([l]);
   }
@@ -117,7 +117,7 @@ export function buildSteps(net: Network | null, route: Route, startLabel: string
     prevKind = e.kind;
   }
   if (route.endAccess) {
-    steps.push({ ...blank('access', null, at, `Leave the piste and walk about ${fmtDistance(route.endAccess.metres)} to ${route.destination.label} (straight-line estimate).`), metres: route.endAccess.metres, seconds: route.endAccess.seconds, derived: true });
+    steps.push({ ...blank('access', null, at, `Leave the piste and walk about ${fmtDistance(route.endAccess.metres)} to ${route.destination.label} (straight-line estimate).`), metres: route.endAccess.metres, seconds: route.endAccess.seconds, derived: false });
     at += route.endAccess.metres;
   }
   steps.push(blank('arrive', route.destination.label, at, `You have arrived at ${route.destination.label}.`));
@@ -137,7 +137,7 @@ function junctionNames(net: Network, node: number, taken: number): string[] {
   const names = new Set<string>();
   for (const ei of [...net.out[node], ...net.inc[node]]) {
     const e = net.edges[ei];
-    if (ei === taken || e.kind === 'link' || !e.name || e.name === net.edges[taken].name) continue;
+    if (ei === taken || e.kind === 'link' || e.kind === 'lift' || !e.name || e.name === net.edges[taken].name) continue;
     names.add(edgeTitle(e));
   }
   return [...names];

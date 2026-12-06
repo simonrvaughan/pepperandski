@@ -384,11 +384,12 @@ textarea.code { font-family: ui-monospace, monospace; font-size: 0.8rem; margin:
 .step-icon { font-size: 1.2rem; width: 1.6rem; text-align: center; }
 .diff-chip { display: inline-block; padding: 0 0.45rem; border-radius: 99px; color: #fff; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
 .diff-chip.green { background: #1e9e4a; } .diff-chip.blue { background: #1f6fd1; } .diff-chip.red { background: #d62d20; } .diff-chip.black { background: #111; }
-.next-instruction { background: var(--alpine); color: var(--paper); border-radius: var(--radius); padding: 0.9rem 1rem; margin: 0.75rem 0; font-size: 1.15rem; font-weight: 600; }
+.next-instruction { position: sticky; top: 60px; z-index: 15; box-shadow: var(--shadow); background: var(--alpine); color: var(--paper); border-radius: var(--radius); padding: 0.9rem 1rem; margin: 0.75rem 0; font-size: 1.15rem; font-weight: 600; }
 .next-instruction .muted { color: inherit; opacity: 0.85; }
 .big-distance { font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
-.nav-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.75rem 0; position: sticky; bottom: 0; background: var(--snow); padding: 0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom)); z-index: 5; }
-.sim-badge { background: #9c27b0; color: #fff; font-weight: 800; padding: 0.4rem 0.7rem; border-radius: 8px; }
+.nav-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.75rem 0; }
+.nav-actions select { width: auto; }
+.sim-badge { background: #9c27b0; color: #fff; font-weight: 800; padding: 0.3rem 0.6rem; border-radius: 8px; font-size: 0.85rem; }
 .gps-panel { margin: 1rem 0; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.9rem; }
 .gps-panel summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .gps-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }

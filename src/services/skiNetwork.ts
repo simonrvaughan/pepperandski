@@ -514,7 +514,7 @@ export function facilityAnchors(net: Network, f: { lat: number; lon: number }, c
 export function nearestFacilities(net: Network, starts: Anchor[], category: FacilityCategory, o: RouteOptions, limit = 5): { routes: Route[] } | RouteFailure {
   const p = starts[0]?.point;
   const pool = net.facilities.filter((f) => f.c === category && (!p || distance(p, [f.lon, f.lat]) < 15000));
-  const targets: Target[] = pool.map((f) => ({ label: f.n ?? `Unnamed ${category.replace('-', ' ')}`, anchors: facilityAnchors(net, f, category), facility: f })).filter((t) => t.anchors.length);
+  const targets: Target[] = pool.map((f) => ({ label: f.n ?? `${({ toilet: 'Toilets', 'first-aid': 'First aid point', information: 'Information point', restaurant: 'Restaurant' } as Record<string, string>)[category] ?? category} (no name in map data)`, anchors: facilityAnchors(net, f, category), facility: f })).filter((t) => t.anchors.length);
   if (!targets.length) return { reason: `No mapped ${category.replace('-', ' ')} is close enough to the ski network near you.`, detail: [] };
   const res = routeToTargets(net, starts, targets, o);
   if ('routes' in res) return { routes: res.routes.slice(0, limit) };

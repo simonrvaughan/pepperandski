@@ -1,3 +1,18 @@
+## 2026-12-06 — Working ski navigation (planning routes) on real OSM data
+
+- Imported the Three Valleys from OpenStreetMap (Geofabrik extract, osmium, GitHub Actions; Overpass was at
+  capacity and the sandbox cannot reach either) plus Copernicus DEM GLO-30 elevations.
+- Built a directed graph: 2,578 nodes, 4,482 edges (238 lifts, 3,110 piste sections), 3,787 facilities.
+  Connections only via shared OSM nodes or documented station/merge rules; crossings never connect.
+- New routing engine (`skiNetwork.ts`) and navigation module (`navigation.ts`), 41 tests incl. acceptance
+  tests on the real network. Test A Reberty 2000 → Eagle Nest: ~1 h 03, 15.4 km via Doron, Mont de la
+  Chambre, Deux Lacs and Moraine; Test B (no red) ~1 h 04 avoiding 4 Vents/Alpage reds.
+- Rebuilt the Navigate page: searchable start/destination, Leaflet map, planning/live badge, steps, nearest
+  buttons, Return to hotel, simulation, rerouting, voice. Piste map gets quick buttons and map switch.
+- Live status: official site forbids extracting its data, so live routes are refused with an explanation.
+- Settings: black excluded by default (migrated), red toggle, pace, voice, last start (device only).
+- PWA manifest, icons and service worker for offline planning.
+
 ## 2026-12-06 — Navigation entry and voice test
 
 Added restaurant-panel navigation link, destination preselection and browser speech test. Routing remains disabled until verified graph and live status are available. Native audio ducking and background GPS remain outstanding. CI pending.
