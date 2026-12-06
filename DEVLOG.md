@@ -1,3 +1,7 @@
+## 2026-12-06 — Navigation entry and voice test
+
+Added restaurant-panel navigation link, destination preselection and browser speech test. Routing remains disabled until verified graph and live status are available. Native audio ducking and background GPS remain outstanding. CI pending.
+
 ## 2026-12-06 — Complete provisional restaurant markers
 
 All eleven restaurants now have estimated panorama coordinates. Official reference maps: https://static.lesmenuires.com/files/foot-map-fr-en.pdf (restaurant numbers 28, 39, 38, 25, 32, 36) and https://static.lesmenuires.com/files/plan-station-menuires-hiver-fr-en.pdf (Reberty restaurant 7, hotel grid C3). These are not surveyed or independently validated image coordinates. Hotel remains unplaced. Tests outstanding.

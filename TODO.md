@@ -83,3 +83,5 @@ add new items you discover. Permanent requirements are in AGENTS.md.
 - [ ] Directed shortest-time routing and nearest reachable facility search; black excluded by default, independent red exclusion; closure and stale-status handling.
 - [ ] Geographic route display, calibrated panorama overlays, turn-by-turn lift/piste list and reliable rerouting.
 - [ ] Offline graph, iPhone field testing, emergency 112 shortcut, privacy and permission tests.
+
+- [ ] Named lift/piste manoeuvres, verified junction geometry, speed-adjusted advance prompts and native iOS audio ducking. Browser speech test and restaurant navigation link added; CI pending.
