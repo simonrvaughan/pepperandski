@@ -13,3 +13,14 @@ describe('voice styles', () => {
     expect(p.parts.filter((x) => x.name).map((x) => x.text)).toEqual(['Bruyères 1', 'Montagnette', 'Mont de la Chambre']);
   });
 });
+
+import { voiceScore } from '../src/services/voice';
+describe('voice ranking', () => {
+  const v = (name: string, lang: string) => ({ name, lang, localService: true });
+  it('prefers natural voices over robotic novelty voices', () => {
+    expect(voiceScore(v('Thomas', 'fr-FR'), 'fr-FR')).toBeGreaterThan(voiceScore(v('Eddy (French (France))', 'fr-FR'), 'fr-FR'));
+    expect(voiceScore(v('Audrey (Premium)', 'fr-FR'), 'fr-FR')).toBeGreaterThan(voiceScore(v('Thomas', 'fr-FR'), 'fr-FR'));
+    expect(voiceScore(v('Amélie', 'fr-CA'), 'fr-FR')).toBeLessThan(voiceScore(v('Thomas', 'fr-FR'), 'fr-FR'));
+    expect(voiceScore(v('Daniel', 'en-GB'), 'fr-FR')).toBe(-1000);
+  });
+});
