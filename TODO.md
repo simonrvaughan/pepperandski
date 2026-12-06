@@ -76,3 +76,10 @@ add new items you discover. Permanent requirements are in AGENTS.md.
 ## Done
 - [x] 2026-12-06 Phase 1 core website (branch `claude/project-thread-4eyjqn`).
 - [x] 2026-12-06 Repo scaffolded: Vite + React + TS, Netlify config, weather function, data tests.
+
+## Phase 3 extension — Live PNS navigation
+- [ ] User-controlled location tracking, accuracy, fix age, manual fallback and stop control.
+- [ ] Verified geographic ski network and facility inventory (restaurants, toilets, first aid, information), source/licence audit.
+- [ ] Directed shortest-time routing and nearest reachable facility search; black excluded by default, independent red exclusion; closure and stale-status handling.
+- [ ] Geographic route display, calibrated panorama overlays, turn-by-turn lift/piste list and reliable rerouting.
+- [ ] Offline graph, iPhone field testing, emergency 112 shortcut, privacy and permission tests.
