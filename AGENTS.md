@@ -158,3 +158,9 @@ Run `npm run build` and `npm test` before every commit. Both must pass.
   phone-sized viewport).
 - Prefer plain CSS in `src/styles.css` until there is a reason for more.
 - Don't add dependencies without a reason noted in the commit message.
+
+## Live PNS navigation (Phase 3 expanded)
+- User-initiated browser geolocation watch on HTTPS; use OS fused GPS/Wi-Fi/cellular positioning, display accuracy and fix age, stop tracking on request. Keep fixes on device by default. No promise of background tracking on iOS.
+- Navigate from current position or manual start to a restaurant, hotel, lift or other mapped destination. Quick nearest reachable restaurant, toilet, first aid and information buttons. Rank by feasible network travel time, not straight-line distance. Include facilities beyond the 11 favourites.
+- Black pistes excluded by default; independent red exclusion toggle; green/blue remain eligible. Never silently relax exclusions. Directed verified ski graph with lift direction, piste geometry, permitted walking links, closures, last lift times and source timestamps. Unknown or stale status cannot be treated as open. No off-piste shortcuts.
+- Match location to geographic graph with accuracy/confidence checks; ask user to select a known junction when ambiguous. Use separate geographic map and manually calibrated panorama route overlays; never linearly project GPS onto illustrated map. Re-route only on reliable fixes; show ordered named lifts/runs, difficulty, estimated time and distance where supported. Offline cached graph and status age; no confirmed route when current status unavailable. First aid shortcut is not emergency dispatch; show 112 for emergencies. No interaction while skiing.
