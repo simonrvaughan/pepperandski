@@ -24,7 +24,10 @@
       "source": "apidae"
     },
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.7237,
+      "y": 0.3292
+    },
     "nearestLift": {
       "value": "Moraine gondola (télécabine Moraine)",
       "status": "official",
@@ -114,7 +117,10 @@
       "note": "The restaurant's website says 'about 2,000 m'."
     },
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.6996,
+      "y": 0.5458
+    },
     "nearestLift": {
       "value": "Bruyères 1",
       "status": "unverified",
@@ -218,7 +224,10 @@
       "note": "The name and website say 2,800 m; the Belambra Les Menuires guide gives 2,804 m."
     },
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.9385,
+      "y": 0.3906
+    },
     "nearestLift": {
       "value": "Pointe de la Masse lift (summit station)",
       "status": "official",
@@ -327,7 +336,10 @@
       "note": "The restaurant's contact page says 2,400 m; the regional tourism listing says 2,300 m."
     },
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.5322,
+      "y": 0.5781
+    },
     "nearestLift": {
       "value": "Saint-Martin Express chairlift (summit). From Méribel: Tougnète 1 gondola then Tougnète 2.",
       "status": "official",
@@ -423,7 +435,10 @@
     },
     "altitudeM": null,
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.6587,
+      "y": 0.3627
+    },
     "nearestLift": {
       "value": "Cascades / Dalles sector",
       "status": "unverified",
@@ -662,7 +677,10 @@
       "source": "apidae"
     },
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.3308,
+      "y": 0.5893
+    },
     "nearestLift": {
       "value": "Saulire Express gondola, intermediate station",
       "status": "official",
@@ -749,7 +767,10 @@
     },
     "altitudeM": null,
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.6458,
+      "y": 0.7444
+    },
     "nearestLift": {
       "value": "Loy / Biolley sector",
       "status": "unverified",
@@ -836,7 +857,10 @@
       "note": "Approximate village altitude from Simon's brief."
     },
     "gps": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.6774,
+      "y": 0.7924
+    },
     "nearestLift": {
       "value": "Saint-Martin village lifts",
       "status": "unverified",
