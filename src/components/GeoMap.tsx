@@ -39,9 +39,15 @@ export default function GeoMap({ network, route, progress = 0, start, destinatio
   useEffect(() => {
     if (!box.current || map.current) return;
     const m = L.map(box.current, { center: [45.33, 6.58], zoom: 12, zoomControl: true, attributionControl: true, preferCanvas: true });
-    const osm = L.tileLayer(BASE.osm.url, BASE.osm).addTo(m);
+    // Default "Piste map" look: relief map tinted snowy white/blue, with our pistes and lifts on top.
+    const piste = L.tileLayer(BASE.topo.url, { ...BASE.topo, subdomains: 'abc', className: 'snow-tiles' }).addTo(m);
+    const osm = L.tileLayer(BASE.osm.url, BASE.osm);
     const topo = L.tileLayer(BASE.topo.url, { ...BASE.topo, subdomains: 'abc' });
-    L.control.layers({ 'Street map': osm, 'Topographic': topo }, {}, { position: 'topright' }).addTo(m);
+    const snowmap = L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png', { maxZoom: 18, opacity: 0.9, attribution: 'Pistes: <a href="https://www.opensnowmap.org">OpenSnowMap</a> (CC-BY-SA)' });
+    L.control.layers({ 'Piste map': piste, 'Street map': osm, 'Topographic': topo }, { 'OpenSnowMap piste names': snowmap }, { position: 'topright' }).addTo(m);
+    const zoomClass = () => { box.current?.classList.toggle('z-labels', m.getZoom() >= 15); box.current?.classList.toggle('z-lifts', m.getZoom() >= 14); };
+    m.on('zoomend', zoomClass);
+    zoomClass();
     m.attributionControl.addAttribution('Ski network © OpenStreetMap contributors (ODbL)');
     m.on('click', (e: L.LeafletMouseEvent) => clickRef.current?.(e.latlng.lat, e.latlng.lng));
     map.current = m;
@@ -55,13 +61,27 @@ export default function GeoMap({ network, route, progress = 0, start, destinatio
     layers.current.net?.remove();
     const g = L.layerGroup();
     const renderer = L.canvas({ padding: 0.5 });
-    for (const e of network.edges) {
-      if (e.kind === 'link') continue;
+    const labelled: { name: string; lat: number; lon: number }[] = [];
+    const pistes = network.edges.filter((e) => e.kind === 'piste' || e.kind === 'connection');
+    const lifts = network.edges.filter((e) => e.kind === 'lift');
+    // pistes first, lifts drawn on top like a printed piste map
+    for (const e of [...pistes, ...lifts]) {
       const latlngs = e.geometry.map(([lon, lat]) => [lat, lon] as [number, number]);
-      const colour = e.kind === 'lift' ? '#3a3a3a' : e.kind === 'connection' ? '#7a7a7a' : DIFF_COLOUR[e.difficulty ?? ''] ?? '#888';
-      L.polyline(latlngs, { renderer, color: colour, weight: e.kind === 'lift' ? 2 : 2.5, opacity: 0.75, dashArray: e.kind === 'lift' ? '6 4' : e.kind === 'connection' ? '2 4' : undefined, interactive: true })
-        .bindTooltip(edgeTitle(e), { sticky: true })
-        .addTo(g);
+      if (e.kind === 'lift') {
+        L.polyline(latlngs, { renderer, color: '#ffffff', weight: 5, opacity: 0.8, interactive: false }).addTo(g);
+        L.polyline(latlngs, { renderer, color: '#141414', weight: 2.5, opacity: 0.95 }).bindTooltip(edgeTitle(e), { sticky: true }).addTo(g);
+        for (const end of [latlngs[0], latlngs[latlngs.length - 1]]) L.circleMarker(end, { renderer, radius: 3.5, color: '#141414', weight: 1.5, fillColor: '#ffffff', fillOpacity: 1, interactive: false }).addTo(g);
+      } else {
+        const colour = e.kind === 'connection' ? '#7a7a7a' : DIFF_COLOUR[e.difficulty ?? ''] ?? '#888';
+        L.polyline(latlngs, { renderer, color: colour, weight: 4, opacity: 0.95, dashArray: e.kind === 'connection' ? '2 5' : undefined }).bindTooltip(edgeTitle(e), { sticky: true }).addTo(g);
+      }
+      // name labels (one per name per ~600 m), shown when zoomed in
+      if (!e.name || e.metres < 150) continue;
+      const mid = e.geometry[Math.floor(e.geometry.length / 2)];
+      if (labelled.some((x) => x.name === e.name && L.latLng(x.lat, x.lon).distanceTo(L.latLng(mid[1], mid[0])) < 600)) continue;
+      labelled.push({ name: e.name, lat: mid[1], lon: mid[0] });
+      const cls = e.kind === 'lift' ? 'lift' : e.difficulty ?? 'other';
+      L.marker([mid[1], mid[0]], { interactive: false, keyboard: false, icon: L.divIcon({ className: `net-label ${cls}`, html: `<span>${escapeHtml(e.name)}</span>`, iconSize: [0, 0] }) }).addTo(g);
     }
     g.addTo(m);
     layers.current.net = g;
@@ -142,6 +162,10 @@ export default function GeoMap({ network, route, progress = 0, start, destinatio
   }, [recentreToken]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={box} className="geo-map" role="application" aria-label="Geographic ski map. Tap to choose a starting point when map selection is on." />;
+}
+
+function escapeHtml(t: string) {
+  return t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
 function pin(glyph: string, colour: string) {

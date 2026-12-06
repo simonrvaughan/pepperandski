@@ -410,3 +410,12 @@ textarea.code { font-family: ui-monospace, monospace; font-size: 0.8rem; margin:
 .step-tools button { min-height: 40px; font-size: 0.9rem; }
 .step.ski { border-left-color: var(--alpine-2); }
 .step.ski.green { border-left-color: #1e9e4a; } .step.ski.blue { border-left-color: #1f6fd1; } .step.ski.red { border-left-color: #d62d20; } .step.ski.black { border-left-color: #111; }
+
+/* Navigate map: "Piste map" style, relief tinted to snow */
+.snow-tiles { filter: grayscale(0.85) brightness(1.18) contrast(0.85) sepia(0.15) hue-rotate(170deg) saturate(1.6); }
+.geo-map .leaflet-marker-icon.net-label { display: none; }
+.geo-map.z-lifts .leaflet-marker-icon.net-label.lift, .geo-map.z-labels .leaflet-marker-icon.net-label { display: block; }
+.net-label span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: 700 11px/1.1 system-ui, sans-serif; padding: 1px 4px; border-radius: 3px; background: rgba(255,255,255,0.85); pointer-events: none; }
+.net-label.lift span { color: #fff; background: #141414; text-transform: uppercase; font-size: 10px; letter-spacing: 0.02em; }
+.net-label.green span { color: #1e9e4a; } .net-label.blue span { color: #1f6fd1; }
+.net-label.red span { color: #d62d20; } .net-label.black span { color: #111; }
