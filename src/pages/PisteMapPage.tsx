@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PisteMapViewer, { type MapMarker } from '../components/PisteMapViewer';
 import RestaurantPanel from '../components/RestaurantPanel';
 import NumberBadge from '../components/NumberBadge';
 import { displayName, getRestaurant, pisteMap, places, restaurants } from '../data';
 import { setMapPosition, useUserData } from '../state/userData';
+import { readPrivateMap, savePrivateMap, removePrivateMap } from '../services/privateMap';
 import type { MapPosition } from '../types';
 
 const FUTURE_LAYERS = [
@@ -25,6 +26,53 @@ export default function PisteMapPage() {
   const [showLabels, setShowLabels] = useState(true);
   const [placingId, setPlacingId] = useState<string | null>(null);
   const admin = data.settings.adminMode;
+  const [localMap, setLocalMap] = useState<typeof pisteMap | null>(null);
+  const [mapError, setMapError] = useState('');
+  const config = localMap ?? pisteMap;
+  useEffect(() => () => { if (localMap?.image) URL.revokeObjectURL(localMap.image); }, [localMap]);
+  const operation = useRef(0);
+  const [busy, setBusy] = useState(true);
+  const [saved, setSaved] = useState(false);
+  const loadMap = async (file: Blob, persist: boolean, token: number) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.src = url;
+    try {
+      await image.decode();
+      if (operation.current !== token) { URL.revokeObjectURL(url); return; }
+      if (Math.abs(image.width / image.height - 6000 / 3147) > 0.005) throw new Error('Use the original map (6000 × 3147 or matching aspect ratio).');
+      setLocalMap({ ...pisteMap, image: url, width: image.width, height: image.height });
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      if (operation.current === token) setMapError(error instanceof Error ? error.message : 'Unable to read map.');
+      return;
+    }
+    if (persist) {
+      try { await savePrivateMap(file); if (operation.current === token) setSaved(true); }
+      catch { if (operation.current === token) { setSaved(false); setMapError('Map loaded, but browser storage failed. Select it again next time.'); } }
+    } else if (operation.current === token) setSaved(true);
+  };
+  useEffect(() => {
+    const token = ++operation.current;
+    void (async () => {
+      try { const file = await readPrivateMap(); if (file && operation.current === token) await loadMap(file, false, token); }
+      catch { if (operation.current === token) setMapError('Browser storage unavailable. You can still select a map.'); }
+      finally { if (operation.current === token) setBusy(false); }
+    })();
+    return () => { operation.current++; };
+  }, []);
+  const chooseMap = async (file: File) => {
+    const token = ++operation.current;
+    setBusy(true); setMapError('');
+    try { await loadMap(file, true, token); }
+    finally { if (operation.current === token) setBusy(false); }
+  };
+  const forgetMap = async () => {
+    setBusy(true); setMapError('');
+    try { await removePrivateMap(); setLocalMap(null); setSaved(false); setPlacingId(null); }
+    catch { setMapError('Could not remove saved map. Try again or clear site storage.'); }
+    finally { setBusy(false); }
+  };
 
   const posOf = (id: string, fallback: MapPosition | null) => data.mapPositions[id] ?? fallback;
 
@@ -82,7 +130,15 @@ export default function PisteMapPage() {
   return (
     <section className="map-page">
       <h1>Piste map</h1>
-      {!pisteMap.image && (
+      <div className="notice">
+        <label>Load your private Three Valleys map <input type="file" accept="image/jpeg,image/png" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void chooseMap(file); e.target.value = ''; }} /></label>
+        <p className="small">Choose the converted original map once. It is stored on this device, not uploaded. Browser storage may be cleared or evicted. Use only the same map artwork for saved marker positions.</p>
+        {busy && <p className="small">Loading map…</p>}
+        {saved && <p className="small">Map saved on this device.</p>}
+        {localMap && <button type="button" disabled={busy} onClick={() => void forgetMap()}>Remove private map</button>}
+        {mapError && <p role="alert">{mapError}</p>}
+      </div>
+      {!config.image && (
         <p className="notice">
           The official Les 3 Vallées piste map hasn't been added yet, so a placeholder grid is shown. Once the PDF is
           supplied it is converted to a high-resolution image and the markers are positioned on it in edit mode.
@@ -92,12 +148,12 @@ export default function PisteMapPage() {
       <div className="map-layout">
         <div className="map-col">
           <PisteMapViewer
-            config={pisteMap}
-            markers={markers}
+            config={config}
+            markers={config.image ? markers : []}
             selectedId={selectedId}
             onSelect={select}
             showLabels={showLabels}
-            placingId={placingId}
+            placingId={config.image ? placingId : null}
             onPlace={onPlace}
             focusId={focusId}
           />
@@ -127,6 +183,7 @@ export default function PisteMapPage() {
       </div>
 
       <h2>Restaurants on the map</h2>
+      <p className="notice">Restaurant pins are provisional planning locations, not verified navigation points. Check official access and live piste status before skiing. All eleven restaurants have provisional pins; exact positions remain subject to review.</p>
       <div className="marker-list">
         {restaurants.map((r) => {
           const placed = !!posOf(r.id, r.mapPosition);
@@ -144,7 +201,7 @@ export default function PisteMapPage() {
         })}
       </div>
 
-      {admin && (
+      {admin && config.image && (
         <AdminMarkers
           unplacedCount={unplaced.length}
           placingId={placingId}
@@ -188,9 +245,6 @@ function AdminMarkers({
         JSON and give it to the developer (or paste it into <code>src/data/restaurants.json</code> /{' '}
         <code>places.json</code> as <code>mapPosition</code>) so everyone gets them. {unplacedCount} still unplaced.
       </p>
-      {!pisteMap.image && (
-        <p className="warning small">The real piste map isn't loaded yet. Anything placed now is on the placeholder grid and will need redoing.</p>
-      )}
       <ul className="admin-list">
         {items.map((i) => {
           const local = data.mapPositions[i.id];

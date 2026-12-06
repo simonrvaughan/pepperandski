@@ -4,8 +4,8 @@ Outstanding work by phase. Agents: tick items when done, add notes where you sto
 add new items you discover. Permanent requirements are in AGENTS.md.
 
 ## Needed from Simon
-- [ ] Upload the official piste map PDF `plan-3-vallees-pdf.pdf`, then run
-      `scripts/convert-piste-map.sh` and update `src/data/piste-map.json`.
+- [x] Official piste map PDF supplied and converted locally (6000 × 3147 JPEG).
+- [ ] Verify private browser image loading and marker placement; IndexedDB persistence implemented, not yet tested.
 - [ ] Confirm whether the piste map may be published on a public website (ask Les 3 Vallées /
       the map publisher). Until then deploy only privately (password-protected Netlify site).
 - [ ] Set restaurant priorities 2–11 (only Eagle Nest = 1 is set).
@@ -34,6 +34,8 @@ add new items you discover. Permanent requirements are in AGENTS.md.
 - [ ] Protected admin area for editing restaurant data (needs real auth: Netlify Identity or
       Supabase; edit mode today is device-local and not protected).
 - [ ] Photo uploads for Simon and Tara's own photos (needs storage; Phase 5 / Supabase).
+
+- [ ] Verify eight provisional restaurant pins and La Croisette; position L’Alpage, Le Bouche à Oreille, La Ferme de Reberty and hotel after resolving access/location details.
 
 ## Phase 2 – Weather and webcams
 - [ ] Coordinates for the 10 forecast locations (altitudes from the brief are approximate).

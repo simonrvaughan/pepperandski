@@ -16,7 +16,10 @@
     "name": "La Croisette",
     "description": "Les Menuires resort centre and main lift hub; alternative starting point.",
     "altitudeM": null,
-    "mapPosition": null,
+    "mapPosition": {
+      "x": 0.704,
+      "y": 0.6518
+    },
     "verified": false,
     "source": null,
     "lastChecked": null
