@@ -1,3 +1,13 @@
+## 2026-12-06 — Simpler instructions, route editor and saved routes (Simon's feedback)
+
+- Instructions now read lift to lift: one step per lift and one per ski stretch ("Leave the Menuires
+  chairlift, turn right and ski to the Mont de la Chambre chairlift via Montagnette"). Short and unnamed
+  sections are folded in; "Show every junction" keeps the detailed list. Voice uses the same steps.
+- Edit route: remove a stage (route recalculates avoiding that lift or those pistes, with put back),
+  add stops on the way, edit wording (shown and spoken as written).
+- Save routes on the device (name, start, destination, stops, removed stages, wording, piste choices);
+  open, update and delete them on the Navigate page. Included in the Settings backup.
+
 ## 2026-12-06 — Working ski navigation (planning routes) on real OSM data
 
 - Imported the Three Valleys from OpenStreetMap (Geofabrik extract, osmium, GitHub Actions; Overpass was at

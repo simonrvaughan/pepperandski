@@ -80,3 +80,59 @@ describe('real network', () => {
     if (m.status === 'matched') expect(edgeTitle(m.candidate.edge)).toContain(e.name!);
   });
 });
+
+import { buildCompactSteps } from '../src/services/navigation';
+describe('compact instructions', () => {
+  it('Belambra to Eagle Nest reads lift to lift', () => {
+    const hotel = locs.places['belambra-neige-et-ciel'];
+    const res = routeToTargets(net, startAnchors(net, P(hotel), 300), [{ label: 'Eagle Nest (Le Caribou)', anchors: facilityAnchors(net, caribou, 'restaurant') }], base);
+    if (!('routes' in res)) throw new Error(res.reason);
+    const r = res.routes[0];
+    const steps = buildCompactSteps(r, 'Belambra Neige et Ciel');
+    console.log(steps.map((s) => `  ${s.at.toFixed(0)}m: ${s.text}`).join('\n'));
+    const lifts = r.legs.filter((l) => l.edge.kind === 'lift').length;
+    expect(steps.length).toBeLessThanOrEqual(lifts * 2 + 3);
+    expect(steps[1].text).toMatch(/^From Belambra Neige et Ciel, .* to the .*(chairlift|gondola|lift)/);
+    expect(Math.abs(steps[steps.length - 1].at - r.metres)).toBeLessThan(5);
+    for (let i = 1; i < steps.length; i++) expect(steps[i].at).toBeGreaterThanOrEqual(steps[i - 1].at);
+  });
+});
+
+import { navUpdate, newNavState, simulatePosition, phraseText } from '../src/services/navigation';
+import { routeVia } from '../src/services/skiNetwork';
+describe('route editing and compact navigation', () => {
+  const hotel = locs.places['belambra-neige-et-ciel'];
+  const target = { label: 'Eagle Nest (Le Caribou)', anchors: facilityAnchors(net, caribou, 'restaurant') };
+  const from = () => startAnchors(net, P(hotel), 300);
+  it('removing a lift stage reroutes without it', () => {
+    const res = routeToTargets(net, from(), [target], base);
+    if (!('routes' in res)) throw new Error(res.reason);
+    const lift = res.routes[0].legs.find((l) => l.edge.kind === 'lift' && l.edge.name === 'Mont de la Chambre')!;
+    const avoid = new Set(net.edges.filter((e) => e.osm === lift.edge.osm).map((e) => e.i));
+    const alt = routeToTargets(net, from(), [target], { ...base, avoid });
+    if (!('routes' in alt)) throw new Error(alt.reason);
+    expect(alt.routes[0].legs.some((l) => l.edge.osm === lift.edge.osm)).toBe(false);
+    console.log('Without Mont de la Chambre:', alt.routes[0].legs.filter((l) => l.edge.kind === 'lift').map((l) => l.edge.name).join(', '));
+  });
+  it('a via stop forces the route through it', () => {
+    const roc = net.edges.find((e) => e.kind === 'lift' && e.name === 'Roc 1')!;
+    const top = roc.geometry[roc.geometry.length - 1];
+    const res = routeVia(net, from(), [{ label: 'Roc 1 (top)', point: top }], target, base);
+    if (!('routes' in res)) throw new Error(res.reason);
+    expect(res.routes[0].legs.some((l) => l.edge.name === 'Roc 1')).toBe(true);
+  });
+  it('simulated navigation with compact steps announces each stage once and arrives', () => {
+    const res = routeToTargets(net, from(), [target], base);
+    if (!('routes' in res)) throw new Error(res.reason);
+    const r = res.routes[0];
+    const steps = buildCompactSteps(r, 'Belambra Neige et Ciel', { 'arrive': 'x' });
+    const st = newNavState();
+    const spoken: string[] = [];
+    let arrived = false;
+    for (let t = 0; t <= r.seconds + 30; t += 3) { const u = navUpdate(r, steps, st, simulatePosition(r, t)); spoken.push(...u.speak.map(phraseText)); arrived ||= u.arrived; expect(u.reroute).toBe(false); }
+    console.log(spoken.join('\n'));
+    expect(arrived).toBe(true);
+    expect(new Set(spoken).size).toBe(spoken.length);
+    expect(spoken.some((x) => /Mont de la Chambre/.test(x))).toBe(true);
+  });
+});

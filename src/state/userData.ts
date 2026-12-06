@@ -16,6 +16,23 @@ export interface RestaurantUserData {
   spendEur?: number;
 }
 
+/** A route the user edited and saved on this device. Recalculated from these inputs when opened. */
+export interface SavedRoute {
+  id: string;
+  name: string;
+  savedAt: string;
+  start: SavedLocation;
+  destination: SavedLocation & { category?: string; restaurantId?: string };
+  via: SavedLocation[];
+  /** OSM ids of lifts/pistes this route must avoid ("removed stages") */
+  avoid: string[];
+  /** edited instruction wording keyed by step key */
+  custom: Record<string, string>;
+  excludeBlack: boolean;
+  excludeRed: boolean;
+  summary: { seconds: number; metres: number; lifts: string[] };
+}
+
 export type Theme = 'system' | 'light' | 'dark';
 export type StartPoint = 'belambra-neige-et-ciel' | 'la-croisette';
 
@@ -65,6 +82,7 @@ export interface UserData {
   settings: Settings;
   /** admin-edited marker positions, keyed by restaurant or place id */
   mapPositions: Record<string, MapPosition>;
+  savedRoutes: SavedRoute[];
 }
 
 const KEY = 'pepperandski:v1';
@@ -87,6 +105,7 @@ export const defaultUserData: UserData = {
     adminMode: false,
   },
   mapPositions: {},
+  savedRoutes: [],
 };
 
 function load(): UserData {
@@ -181,4 +200,11 @@ export function setMapPosition(id: string, pos: MapPosition | null) {
     else delete mapPositions[id];
     return { ...s, mapPositions };
   });
+}
+
+export function saveRoute(r: SavedRoute) {
+  setUserData((s) => ({ ...s, savedRoutes: [r, ...(s.savedRoutes ?? []).filter((x) => x.id !== r.id)] }));
+}
+export function deleteSavedRoute(id: string) {
+  setUserData((s) => ({ ...s, savedRoutes: (s.savedRoutes ?? []).filter((x) => x.id !== id) }));
 }
