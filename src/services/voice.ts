@@ -13,16 +13,31 @@ export function listVoices(): SpeechSynthesisVoice[] {
   if (!speechAvailable()) return [];
   return window.speechSynthesis.getVoices().filter((v) => /^(en-GB|fr-FR|en|fr)/i.test(v.lang));
 }
+// Apple's "Eloquence" novelty voices (Eddy, Flo, Grandma, …) sound robotic; prefer natural ones.
+const ROBOTIC = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy)\b/i;
+const NATURAL = /(premium|enhanced|neural|natural|siri|google|online)/i;
+const GOOD_NAMES = /^(thomas|audrey|aurélie|aurelie|marie|amélie|amelie|jacques|daniel|serena|kate|arthur|martha|oliver|stephanie|jamie)\b/i;
+/** Higher is better: natural/premium voices first, robotic novelty voices last, exact locale preferred. */
+export function voiceScore(v: Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'localService'>, lang: string): number {
+  let s = 0;
+  const l = v.lang.replace('_', '-').toLowerCase();
+  if (l === lang.toLowerCase()) s += 20; else if (l.startsWith(lang.slice(0, 2).toLowerCase())) s += 5; else return -1000;
+  if (NATURAL.test(v.name)) s += 40;
+  if (GOOD_NAMES.test(v.name)) s += 25;
+  if (ROBOTIC.test(v.name)) s -= 60;
+  return s;
+}
+export function rankedVoices(lang: string): SpeechSynthesisVoice[] {
+  if (!speechAvailable()) return [];
+  return window.speechSynthesis.getVoices().map((v) => ({ v, s: voiceScore(v, lang) })).filter((x) => x.s > -1000).sort((a, b) => b.s - a.s).map((x) => x.v);
+}
 function pickVoice(lang: string, uri: string): SpeechSynthesisVoice | null {
   const voices = speechAvailable() ? window.speechSynthesis.getVoices() : [];
-  return voices.find((v) => v.voiceURI === uri && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()))
-    ?? voices.find((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase())
-    ?? voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()))
-    ?? null;
+  return voices.find((v) => v.voiceURI === uri && v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase())) ?? rankedVoices(lang)[0] ?? null;
 }
 
 /** Speak a phrase. Returns false when speech is unavailable or muted. */
-export function speak(p: Phrase, s: VoiceSettings, onEnd?: () => void): boolean {
+export function speak(p: Phrase, s: VoiceSettings, onEnd?: () => void, forceVoiceURI?: string): boolean {
   if (!s.enabled || !speechAvailable()) return false;
   const synth = window.speechSynthesis;
   synth.cancel();
@@ -41,7 +56,8 @@ export function speak(p: Phrase, s: VoiceSettings, onEnd?: () => void): boolean 
   list.forEach((c, i) => {
     const u = new SpeechSynthesisUtterance(c.text);
     u.lang = c.fr ? 'fr-FR' : 'en-GB';
-    const v = pickVoice(u.lang, c.fr === (s.lang !== 'en-GB') ? s.voiceURI : '');
+    const main = c.fr === (s.lang !== 'en-GB');
+    const v = pickVoice(u.lang, main ? forceVoiceURI ?? s.voiceURI : '');
     if (v) u.voice = v;
     u.volume = Math.max(0, Math.min(1, s.volume));
     u.rate = Math.max(0.6, Math.min(1.4, s.rate));

@@ -65,3 +65,7 @@ Newest first. One entry per meaningful change; keep TODO.md in step.
 - Functions: `weather` (Open-Meteo proxy, no key) and `lift-status` (stub, `live: false`)
 - `npm test` validates data provenance and references
 - AGENTS.md (shared Claude Code / Codex instructions), TODO.md, CLAUDE.md pointer
+
+## 2026-12-06 — Less robotic voice
+- Simon found the voice robotic. Safari lists Apple's novelty voices (Eddy, Flo, Grandma…) before Thomas, and pickVoice took the first fr-FR match. Added voiceScore/rankedVoices: natural/premium voices first, novelty voices last.
+- Added a "Compare voices" panel (▶ Play / Use this per voice) and relabelled en-GB as "British English voice, French names" (lightest accent).

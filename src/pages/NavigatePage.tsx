@@ -10,7 +10,7 @@ import {
 } from '../services/skiNetwork';
 import { buildCompactSteps, buildSteps, fmtDistance, fmtDuration, navUpdate, newNavState, remainingSeconds, simulatePosition, announce, type NavState, type Phrase, type Step } from '../services/navigation';
 import { buildLocationIndex, type LocationOption } from '../services/locations';
-import { examplePhrase, listVoices, speak, speechAvailable, stopSpeech, textLang } from '../services/voice';
+import { examplePhrase, listVoices, rankedVoices, speak, speechAvailable, stopSpeech, textLang } from '../services/voice';
 import { deleteSavedRoute, saveRoute, updateSettings, useUserData, type SavedRoute } from '../state/userData';
 import { liveStatusLookup, useLiveStatus } from '../services/liftStatus';
 
@@ -488,8 +488,9 @@ export default function NavigatePage() {
       <h2>Voice guidance</h2>
       <div className="voice-controls">
         <label className="switch"><input type="checkbox" checked={s.voice.enabled} onChange={(e) => { updateSettings({ voice: { ...s.voice, enabled: e.target.checked } }); if (!e.target.checked) stopSpeech(); }} /> Spoken directions {s.voice.enabled ? '' : '(muted)'}</label>
-        <label>Language <select value={s.voice.lang} onChange={(e) => updateSettings({ voice: { ...s.voice, lang: e.target.value as 'en-GB' | 'en-FR' | 'fr-FR', voiceURI: '' } })}><option value="en-FR">English with a French accent</option><option value="en-GB">British English</option><option value="fr-FR">Français</option></select></label>
-        <label>Voice <select value={s.voice.voiceURI} onChange={(e) => updateSettings({ voice: { ...s.voice, voiceURI: e.target.value } })}><option value="">Default</option>{voices.filter((v) => v.lang.startsWith(s.voice.lang === 'en-GB' ? 'en' : 'fr')).map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}</select></label>
+        <label>Language <select value={s.voice.lang} onChange={(e) => updateSettings({ voice: { ...s.voice, lang: e.target.value as 'en-GB' | 'en-FR' | 'fr-FR', voiceURI: '' } })}><option value="en-FR">English with a French accent</option><option value="en-GB">British English voice, French names</option><option value="fr-FR">Français</option></select></label>
+        <label>Voice <select value={s.voice.voiceURI} onChange={(e) => updateSettings({ voice: { ...s.voice, voiceURI: e.target.value } })}><option value="">Default</option>{rankedVoices(s.voice.lang === 'en-GB' ? 'en-GB' : 'fr-FR').filter((v) => voices.some((x) => x.voiceURI === v.voiceURI)).map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}</select></label>
+        <VoiceCompare current={s.voice} voices={voices} />
         {s.voice.lang === 'en-GB' && <label className="switch"><input type="checkbox" checked={s.voice.frenchNames} onChange={(e) => updateSettings({ voice: { ...s.voice, frenchNames: e.target.checked } })} /> French pronunciation for lift and piste names</label>}
         {s.voice.lang === 'en-FR' && <p className="muted small">English directions read by a French voice, so lift and piste names sound French. On iPhone and Mac the best French voices are Thomas, Amélie or Audrey (Enhanced/Premium): Settings → Accessibility → Spoken Content → Voices → French to download them.</p>}
         <label>Volume <input type="range" min={0.2} max={1} step={0.1} value={s.voice.volume} onChange={(e) => updateSettings({ voice: { ...s.voice, volume: Number(e.target.value) } })} /></label>
@@ -681,5 +682,36 @@ function SavedRoutes({ routes, onOpen, activeId }: { routes: SavedRoute[]; onOpe
       </ul>
       <p className="muted small">Saved routes are kept in this browser and recalculated from the current ski map when opened. Include them in Settings → Export backup to move them to another device.</p>
     </section>
+  );
+}
+
+/** Play the same sample with each available voice so the user can pick by ear. */
+function VoiceCompare({ current, voices }: { current: import('../state/userData').VoiceSettings; voices: SpeechSynthesisVoice[] }) {
+  const options = useMemo(() => {
+    void voices;
+    const fr = rankedVoices('fr-FR').slice(0, 6).map((v) => ({ style: 'en-FR' as const, v, label: `${v.name}: English with a French accent` }));
+    const en = rankedVoices('en-GB').slice(0, 3).map((v) => ({ style: 'en-GB' as const, v, label: `${v.name}: British English, names in French` }));
+    return [...fr, ...en];
+  }, [voices]);
+  if (!options.length) return null;
+  return (
+    <details className="voice-compare" open>
+      <summary>Compare voices</summary>
+      <p className="muted small">Each plays the same instruction. Best-sounding voices are listed first; robotic novelty voices are left out.</p>
+      <ul className="plain-list">
+        {options.map((o) => {
+          const active = current.lang === o.style && (current.voiceURI === o.v.voiceURI || (!current.voiceURI && rankedVoices(o.style === 'en-GB' ? 'en-GB' : 'fr-FR')[0]?.voiceURI === o.v.voiceURI));
+          return (
+            <li key={`${o.style}:${o.v.voiceURI}`} className={`saved-route${active ? ' on' : ''}`}>
+              <span>{o.label}{active ? ' (in use)' : ''}</span>
+              <span className="link-row">
+                <button type="button" onClick={() => speak(examplePhrase(o.style), { ...current, enabled: true, lang: o.style, frenchNames: true }, undefined, o.v.voiceURI)}>▶ Play</button>
+                <button type="button" className="on" onClick={() => updateSettings({ voice: { ...current, lang: o.style, voiceURI: o.v.voiceURI, frenchNames: true } })}>Use this</button>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
