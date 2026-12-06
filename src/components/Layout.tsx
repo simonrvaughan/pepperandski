@@ -5,6 +5,7 @@ import { useUserData } from '../state/userData';
 
 export const NAV = [
   { to: '/', label: 'Home', icon: '⌂' },
+  { to: '/navigate', label: 'Navigate', icon: '🧭' },
   { to: '/map', label: 'Piste map', icon: '🗺' },
   { to: '/restaurants', label: 'Restaurants', icon: '🍽' },
   { to: '/weather', label: 'Weather', icon: '⛅' },
