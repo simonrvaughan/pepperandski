@@ -1,0 +1,229 @@
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import PisteMapViewer, { type MapMarker } from '../components/PisteMapViewer';
+import RestaurantPanel from '../components/RestaurantPanel';
+import NumberBadge from '../components/NumberBadge';
+import { displayName, getRestaurant, pisteMap, places, restaurants } from '../data';
+import { setMapPosition, useUserData } from '../state/userData';
+import type { MapPosition } from '../types';
+
+const FUTURE_LAYERS = [
+  ['Ski routes', 'Phase 3'],
+  ['Lift status', 'Phase 3'],
+  ['Piste closures', 'Phase 3'],
+  ['Webcams', 'Phase 2'],
+  ['Weather points', 'Phase 2'],
+] as const;
+
+export default function PisteMapPage() {
+  const data = useUserData();
+  const [params, setParams] = useSearchParams();
+  const selectedId = params.get('r');
+  const [focusId, setFocusId] = useState<string | null>(selectedId);
+  const [showRestaurants, setShowRestaurants] = useState(true);
+  const [showPlaces, setShowPlaces] = useState(true);
+  const [showLabels, setShowLabels] = useState(true);
+  const [placingId, setPlacingId] = useState<string | null>(null);
+  const admin = data.settings.adminMode;
+
+  const posOf = (id: string, fallback: MapPosition | null) => data.mapPositions[id] ?? fallback;
+
+  const markers = useMemo(() => {
+    const out: MapMarker[] = [];
+    if (showRestaurants)
+      for (const r of restaurants) {
+        const pos = posOf(r.id, r.mapPosition);
+        if (!pos) continue;
+        const mine = data.restaurants[r.id] ?? {};
+        out.push({
+          id: r.id,
+          kind: 'restaurant',
+          label: r.nickname ? `${r.nickname}` : r.name,
+          glyph: r.nickname === 'Eagle Nest' ? '🦅' : String(r.number),
+          eagle: r.nickname === 'Eagle Nest',
+          pos,
+          visited: mine.visited,
+          favourite: mine.favourite,
+        });
+      }
+    if (showPlaces)
+      for (const p of places) {
+        const pos = posOf(p.id, p.mapPosition);
+        if (!pos) continue;
+        out.push({ id: p.id, kind: p.kind, label: p.name, glyph: p.kind === 'hotel' ? '🏨' : 'C', pos });
+      }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, showRestaurants, showPlaces]);
+
+  const select = (id: string | null) => {
+    if (id && !getRestaurant(id)) {
+      // hotel / start point: nothing to open yet
+      setParams({}, { replace: true });
+      return;
+    }
+    setParams(id ? { r: id } : {}, { replace: true });
+  };
+
+  const focus = (id: string) => {
+    select(id);
+    setFocusId(null);
+    requestAnimationFrame(() => setFocusId(id));
+  };
+
+  const onPlace = (id: string, pos: MapPosition) => {
+    setMapPosition(id, pos);
+    setPlacingId(null);
+  };
+
+  const selected = getRestaurant(selectedId ?? undefined);
+  const unplaced = [...restaurants, ...places].filter((x) => !posOf(x.id, x.mapPosition));
+
+  return (
+    <section className="map-page">
+      <h1>Piste map</h1>
+      {!pisteMap.image && (
+        <p className="notice">
+          The official Les 3 Vallées piste map hasn't been added yet, so a placeholder grid is shown. Once the PDF is
+          supplied it is converted to a high-resolution image and the markers are positioned on it in edit mode.
+        </p>
+      )}
+
+      <div className="map-layout">
+        <div className="map-col">
+          <PisteMapViewer
+            config={pisteMap}
+            markers={markers}
+            selectedId={selectedId}
+            onSelect={select}
+            showLabels={showLabels}
+            placingId={placingId}
+            onPlace={onPlace}
+            focusId={focusId}
+          />
+          <div className="layers" role="group" aria-label="Map layers">
+            <label className="chip">
+              <input type="checkbox" checked={showRestaurants} onChange={(e) => setShowRestaurants(e.target.checked)} /> Restaurants
+            </label>
+            <label className="chip">
+              <input type="checkbox" checked={showPlaces} onChange={(e) => setShowPlaces(e.target.checked)} /> Hotel
+            </label>
+            <label className="chip">
+              <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Names
+            </label>
+            {FUTURE_LAYERS.map(([name, phase]) => (
+              <label key={name} className="chip disabled" title={`Coming in ${phase}`}>
+                <input type="checkbox" disabled /> {name} <span className="muted small">({phase})</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {selected && (
+          <div className="panel-col">
+            <RestaurantPanel r={selected} onClose={() => select(null)} />
+          </div>
+        )}
+      </div>
+
+      <h2>Restaurants on the map</h2>
+      <div className="marker-list">
+        {restaurants.map((r) => {
+          const placed = !!posOf(r.id, r.mapPosition);
+          return (
+            <button
+              key={r.id}
+              type="button"
+              className={`marker-list-item${r.id === selectedId ? ' on' : ''}${placed ? '' : ' unplaced'}`}
+              onClick={() => (placed ? focus(r.id) : select(r.id))}
+            >
+              <NumberBadge r={r} size="sm" /> {displayName(r, false)}
+              {!placed && <span className="muted small"> · not positioned yet</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {admin && (
+        <AdminMarkers
+          unplacedCount={unplaced.length}
+          placingId={placingId}
+          setPlacingId={setPlacingId}
+        />
+      )}
+      {!admin && unplaced.length > 0 && (
+        <p className="muted small">
+          {unplaced.length} markers still need positioning. Turn on edit mode in Settings to place them.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function AdminMarkers({
+  unplacedCount,
+  placingId,
+  setPlacingId,
+}: {
+  unplacedCount: number;
+  placingId: string | null;
+  setPlacingId: (id: string | null) => void;
+}) {
+  const data = useUserData();
+  const items = [
+    ...restaurants.map((r) => ({ id: r.id, name: `${r.number}. ${r.name}`, base: r.mapPosition })),
+    ...places.map((p) => ({ id: p.id, name: p.name, base: p.mapPosition })),
+  ];
+  const exportJson = JSON.stringify(
+    Object.fromEntries(items.map((i) => [i.id, data.mapPositions[i.id] ?? i.base ?? null])),
+    null,
+    2,
+  );
+
+  return (
+    <div className="admin-box">
+      <h2>Edit marker positions</h2>
+      <p className="small">
+        Choose <strong>Place</strong>, then tap the map. Positions are saved on this device. When they're right, copy the
+        JSON and give it to the developer (or paste it into <code>src/data/restaurants.json</code> /{' '}
+        <code>places.json</code> as <code>mapPosition</code>) so everyone gets them. {unplacedCount} still unplaced.
+      </p>
+      {!pisteMap.image && (
+        <p className="warning small">The real piste map isn't loaded yet. Anything placed now is on the placeholder grid and will need redoing.</p>
+      )}
+      <ul className="admin-list">
+        {items.map((i) => {
+          const local = data.mapPositions[i.id];
+          const pos = local ?? i.base;
+          return (
+            <li key={i.id}>
+              <span>
+                {i.name}
+                <span className="muted small block">
+                  {pos ? `x ${pos.x.toFixed(3)}, y ${pos.y.toFixed(3)}${local ? ' (edited here)' : ''}` : 'not placed'}
+                </span>
+              </span>
+              <span className="admin-buttons">
+                <button type="button" className={placingId === i.id ? 'on' : ''} onClick={() => setPlacingId(placingId === i.id ? null : i.id)}>
+                  {placingId === i.id ? 'Cancel' : 'Place'}
+                </button>
+                {local && (
+                  <button type="button" onClick={() => setMapPosition(i.id, null)}>
+                    Undo edit
+                  </button>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <details>
+        <summary>Positions as JSON</summary>
+        <textarea readOnly rows={10} value={exportJson} className="code" onFocus={(e) => e.currentTarget.select()} />
+        <button type="button" onClick={() => navigator.clipboard?.writeText(exportJson)}>
+          Copy JSON
+        </button>
+      </details>
+    </div>
+  );
+}

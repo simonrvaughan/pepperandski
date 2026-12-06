@@ -1,8 +1,78 @@
 [
   {
-    "id": "example-webcam",
-    "resortId": "example-resort",
-    "label": "Webcam (placeholder)",
+    "id": "les-menuires",
+    "resortId": "les-menuires",
+    "label": "Les Menuires",
+    "imageUrl": null,
+    "pageUrl": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  },
+  {
+    "id": "val-thorens",
+    "resortId": "val-thorens",
+    "label": "Val Thorens",
+    "imageUrl": null,
+    "pageUrl": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  },
+  {
+    "id": "pointe-de-la-masse",
+    "resortId": "les-menuires",
+    "label": "Pointe de la Masse",
+    "imageUrl": null,
+    "pageUrl": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  },
+  {
+    "id": "saint-martin",
+    "resortId": "saint-martin",
+    "label": "Saint-Martin-de-Belleville",
+    "imageUrl": null,
+    "pageUrl": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  },
+  {
+    "id": "tougnete",
+    "resortId": "meribel",
+    "label": "Tougnète",
+    "imageUrl": null,
+    "pageUrl": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  },
+  {
+    "id": "meribel",
+    "resortId": "meribel",
+    "label": "Méribel",
+    "imageUrl": null,
+    "pageUrl": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  },
+  {
+    "id": "meribel-mottaret",
+    "resortId": "meribel-mottaret",
+    "label": "Méribel-Mottaret",
+    "imageUrl": null,
+    "pageUrl": null,
+    "verified": false,
+    "source": null,
+    "lastChecked": null
+  },
+  {
+    "id": "mont-de-la-chambre",
+    "resortId": "les-menuires",
+    "label": "Mont de la Chambre",
     "imageUrl": null,
     "pageUrl": null,
     "verified": false,

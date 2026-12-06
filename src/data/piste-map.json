@@ -1,0 +1,9 @@
+{
+  "image": null,
+  "width": 4000,
+  "height": 2600,
+  "title": "Les 3 Vallées piste map",
+  "source": "plan-3-vallees-pdf.pdf (supplied by Simon, not yet uploaded)",
+  "publishingPermission": "unknown",
+  "notes": "Until the official PDF is converted with scripts/convert-piste-map.sh, a placeholder canvas is shown. Marker positions are fractions of the image size, so they survive a change of image resolution but not a different map."
+}

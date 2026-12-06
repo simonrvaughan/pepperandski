@@ -1,12 +1,102 @@
 [
   {
-    "id": "example-resort-summit",
-    "resortId": "example-resort",
-    "label": "Summit (placeholder)",
+    "id": "saint-martin",
+    "resortId": "saint-martin",
+    "label": "Saint-Martin-de-Belleville",
     "location": null,
-    "altitudeM": null,
+    "altitudeM": 1450,
     "verified": false,
-    "source": null,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "meribel-centre",
+    "resortId": "meribel",
+    "label": "Méribel Centre",
+    "location": null,
+    "altitudeM": 1450,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "meribel-mottaret",
+    "resortId": "meribel-mottaret",
+    "label": "Méribel-Mottaret",
+    "location": null,
+    "altitudeM": 1750,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "les-menuires",
+    "resortId": "les-menuires",
+    "label": "Les Menuires",
+    "location": null,
+    "altitudeM": 1850,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "reberty",
+    "resortId": "les-menuires",
+    "label": "Reberty Village",
+    "location": null,
+    "altitudeM": 2000,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "val-thorens",
+    "resortId": "val-thorens",
+    "label": "Val Thorens",
+    "location": null,
+    "altitudeM": 2300,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "tougnete",
+    "resortId": "meribel",
+    "label": "Tougnète",
+    "location": null,
+    "altitudeM": 2437,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "roc-des-3-marches",
+    "resortId": "les-menuires",
+    "label": "Roc des 3 Marches",
+    "location": null,
+    "altitudeM": 2704,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "pointe-de-la-masse",
+    "resortId": "les-menuires",
+    "label": "Pointe de la Masse",
+    "location": null,
+    "altitudeM": 2804,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
+    "lastChecked": null
+  },
+  {
+    "id": "col-de-la-chambre",
+    "resortId": "les-menuires",
+    "label": "Col de la Chambre",
+    "location": null,
+    "altitudeM": 2850,
+    "verified": false,
+    "source": "Approximate altitude from Simon's brief; coordinates to be added in Phase 2",
     "lastChecked": null
   }
 ]

@@ -1,16 +1,1004 @@
 [
   {
-    "id": "example-restaurant",
-    "name": "Example Mountain Restaurant (placeholder)",
-    "resortId": "example-resort",
-    "setting": "on-piste",
-    "location": null,
-    "cuisine": [],
-    "menuFile": null,
-    "imageFile": null,
-    "nearestPiste": null,
+    "id": "le-caribou",
+    "number": 1,
+    "name": "Le Caribou",
+    "nickname": "Eagle Nest",
+    "icon": "🦅",
+    "priority": 1,
+    "resortId": "val-thorens",
+    "area": "Val Thorens",
+    "sector": {
+      "value": "Moraine / Génépi sector, between the Moraine and Génépi blue pistes",
+      "status": "official",
+      "source": "apidae"
+    },
+    "description": {
+      "value": "Listed officially as \"Chalet Le Caribou\". A mountain chalet at the top of the slopes with views over the Belleville valley: large sunny terrace, fireside area and small private chalets. Run by the teams behind Le Chamois d'Or and Hôtel Marielle.",
+      "status": "official",
+      "source": "apidae"
+    },
+    "altitudeM": {
+      "value": 2750,
+      "status": "official",
+      "source": "apidae"
+    },
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "Moraine gondola (télécabine Moraine)",
+      "status": "official",
+      "source": "apidae"
+    },
+    "nearestPistes": {
+      "value": "Moraine (blue) and Génépi (blue)",
+      "status": "official",
+      "source": "apidae"
+    },
+    "pisteDifficulty": {
+      "value": "blue",
+      "status": "official",
+      "source": "apidae",
+      "note": "Both named access pistes are blue in the listing. Full route not yet checked."
+    },
+    "skiAccess": {
+      "value": "Reached via the Moraine gondola; the chalet sits between the Moraine and Génépi blue pistes. For booked evening events a 12-seat snow-cat shuttle runs from the terrace of Restaurant Le Chamois d'Or.",
+      "status": "official",
+      "source": "apidae"
+    },
+    "accessReference": "Moraine gondola, Moraine/Génépi sector",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": null,
+    "phone": null,
+    "email": null,
+    "reservationUrl": null,
+    "menuUrl": null,
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Daily 9:00–17:00. Dinner evenings on Tuesdays and Thursdays (booking required).",
+      "status": "unverified",
+      "source": "apidae",
+      "note": "Listing is for the 2024/25 season; 2026/27 times not yet published there."
+    },
+    "indoorSeating": {
+      "value": "Yes: fireside area and small private chalets",
+      "status": "official",
+      "source": "apidae"
+    },
+    "terrace": {
+      "value": "Large sunny terrace",
+      "status": "official",
+      "source": "apidae"
+    },
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": null,
+    "notes": [
+      "Official website, phone, email and menu not found yet. The Val Thorens listing shows a 'Website' link but its address was not readable.",
+      "Our family name for this restaurant is Eagle Nest; use 'Le Caribou' (or 'Chalet Le Caribou') when booking."
+    ],
+    "sources": {
+      "apidae": "https://auvergnerhonealpes-tourisme.com/en/fiches/chalet-le-caribou",
+      "valthorens": "https://www.valthorens.com/en/?p=12274"
+    },
     "verified": false,
-    "source": null,
-    "lastChecked": null
+    "source": "https://auvergnerhonealpes-tourisme.com/en/fiches/chalet-le-caribou",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "chez-pepe-nicolas",
+    "number": 2,
+    "name": "Chez Pépé Nicolas",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "les-menuires",
+    "area": "Between Les Menuires and Val Thorens",
+    "sector": {
+      "value": "Belleville valley, on the Piste de la Chasse between Les Menuires and Val Thorens",
+      "status": "official",
+      "source": "lesmenuires"
+    },
+    "description": {
+      "value": "High-altitude 'bistronomic' restaurant: seasonal mountain cuisine using produce from its own garden, cheese made on site and trout from its own tank. Savoyard fondue and raclette also served.",
+      "status": "official",
+      "source": "site"
+    },
+    "altitudeM": {
+      "value": 2000,
+      "status": "official",
+      "source": "site",
+      "note": "The restaurant's website says 'about 2,000 m'."
+    },
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "Bruyères 1",
+      "status": "unverified",
+      "note": "From Simon's brief; not yet checked against the piste map."
+    },
+    "nearestPistes": {
+      "value": "La Chasse (at the foot of the Pluviomètre piste)",
+      "status": "official",
+      "source": "site"
+    },
+    "pisteDifficulty": {
+      "value": "red",
+      "status": "unverified",
+      "note": "Brief lists La Chasse as red; not yet checked against the piste map."
+    },
+    "skiAccess": {
+      "value": "From Les Menuires via Les Bruyères, follow the Chasse piste at the foot of the Pluviomètre piste. Also reachable on foot, snowshoes or by the restaurant's private shuttle.",
+      "status": "official",
+      "source": "site"
+    },
+    "accessReference": "Bruyères 1, Bruyères blue piste, La Chasse red piste",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://gb.chezpepenicolas.com/",
+      "status": "official",
+      "source": "site"
+    },
+    "phone": {
+      "value": "+33 6 09 45 28 35",
+      "status": "official",
+      "source": "site"
+    },
+    "email": null,
+    "reservationUrl": {
+      "value": "https://gb.chezpepenicolas.com/booking/",
+      "status": "official",
+      "source": "site"
+    },
+    "menuUrl": {
+      "value": "https://gb.chezpepenicolas.com/the-menus/",
+      "status": "official",
+      "source": "site"
+    },
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Winter season 28 Nov 2026 – 25 Apr 2027. Lunch 11:45–14:30, snacks 16:00–18:00, dinner 18:30–21:00. Closed Sunday evenings.",
+      "status": "official",
+      "source": "site"
+    },
+    "indoorSeating": {
+      "value": "Yes (restaurant dining room)",
+      "status": "unverified",
+      "source": "site",
+      "note": "Implied by the website; capacity not stated."
+    },
+    "terrace": {
+      "value": "Two panoramic terraces with views of the Vanoise, Péclet glacier, Cime Caron and Pointe de la Masse",
+      "status": "official",
+      "source": "site"
+    },
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": "https://gb.chezpepenicolas.com/the-restaurant/",
+    "notes": [
+      "Website gives the postal address as D117, 73440 Val Thorens; the Les Menuires listing gives Piste de la Chasse, Les Menuires."
+    ],
+    "sources": {
+      "site": "https://gb.chezpepenicolas.com/",
+      "lesmenuires": "https://lesmenuires.com/en/chez-pepe-nicolas"
+    },
+    "verified": false,
+    "source": "https://gb.chezpepenicolas.com/",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "le-2800",
+    "number": 3,
+    "name": "Le 2800",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "les-menuires",
+    "area": "Les Menuires",
+    "sector": {
+      "value": "Summit of the Pointe de la Masse",
+      "status": "official",
+      "source": "site"
+    },
+    "description": {
+      "value": "The highest restaurant in Les Menuires, at the top of the Pointe de la Masse lift, with a sunny panoramic terrace looking towards the Alps and Mont Blanc. Restaurant, terrace bar (drinks, coffee, crêpes) and a snack counter with click & collect. House dishes include the Omelette du 2800, Planche de la Masse, confit lamb shank and the 2800 burger.",
+      "status": "official",
+      "source": "site"
+    },
+    "altitudeM": {
+      "value": 2800,
+      "status": "conflict",
+      "source": "site",
+      "note": "The name and website say 2,800 m; the Belambra Les Menuires guide gives 2,804 m."
+    },
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "Pointe de la Masse lift (summit station)",
+      "status": "official",
+      "source": "site",
+      "note": "The website describes a new cable car taking skiers and pedestrians up in about 8 minutes."
+    },
+    "nearestPistes": {
+      "value": "Blue and red pistes down from the Masse summit",
+      "status": "unverified",
+      "source": "site",
+      "note": "Website names no specific pistes."
+    },
+    "pisteDifficulty": {
+      "value": "red",
+      "status": "unverified",
+      "source": "site",
+      "note": "Website says the return is 'on blue and red runs'; specific pistes not yet checked."
+    },
+    "skiAccess": {
+      "value": "Take the Pointe de la Masse lift from Les Menuires (about 8 minutes). Return on skis by blue and red runs, or ride the lift down.",
+      "status": "official",
+      "source": "site"
+    },
+    "accessReference": "Pointe de la Masse gondola",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://le2800.com/",
+      "status": "official",
+      "source": "site"
+    },
+    "phone": {
+      "value": "+33 6 11 74 58 05",
+      "status": "official",
+      "source": "site"
+    },
+    "email": {
+      "value": "contact@le2800.com",
+      "status": "official",
+      "source": "site"
+    },
+    "reservationUrl": {
+      "value": "https://resapp.me/b/gGogGje0YX?o=ws",
+      "status": "official",
+      "source": "site"
+    },
+    "menuUrl": {
+      "value": "https://le2800.com/menu-restaurant/",
+      "status": "official",
+      "source": "site"
+    },
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Winter 2026/27: 9:00–17:00, 7 days a week during the season",
+      "status": "official",
+      "source": "site"
+    },
+    "indoorSeating": {
+      "value": "Yes: cosy indoor space",
+      "status": "official",
+      "source": "site"
+    },
+    "terrace": {
+      "value": "Sunny panoramic terrace (Alps and Mont Blanc views)",
+      "status": "official",
+      "source": "site"
+    },
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": "https://le2800.com/",
+    "notes": [],
+    "sources": {
+      "site": "https://le2800.com/",
+      "lesmenuires": "https://lesmenuires.com/en/le-2800",
+      "belambra": "https://www.belambra.fr/guides/destinations/les-menuires/restaurants-pistes"
+    },
+    "verified": false,
+    "source": "https://le2800.com/",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "maya-altitude",
+    "number": 4,
+    "name": "Maya Altitude",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "meribel",
+    "area": "Tougnète (Méribel / Saint-Martin side)",
+    "sector": {
+      "value": "Tougnète summit: top of the Saint-Martin Express chairlift, on the Crêtes piste",
+      "status": "official",
+      "source": "lesmenuires"
+    },
+    "description": {
+      "value": "Restaurant-chalet opened in December 2021 with views over the Belleville valley and Mont Blanc. Brasserie-style menu mixing Savoyard specialities with Thai-Japanese and Italian influences, cooked over charcoal and in a tandoor. Terrace with long communal tables, fondue corner, bar and daily DJ sets.",
+      "status": "official",
+      "source": "site"
+    },
+    "altitudeM": {
+      "value": 2400,
+      "status": "conflict",
+      "source": "site",
+      "note": "The restaurant's contact page says 2,400 m; the regional tourism listing says 2,300 m."
+    },
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "Saint-Martin Express chairlift (summit). From Méribel: Tougnète 1 gondola then Tougnète 2.",
+      "status": "official",
+      "source": "site"
+    },
+    "nearestPistes": {
+      "value": "Crêtes",
+      "status": "official",
+      "source": "lesmenuires"
+    },
+    "pisteDifficulty": null,
+    "skiAccess": {
+      "value": "From Saint-Martin-de-Belleville take the Saint-Martin Express to the summit. From Méribel take Tougnète 1 then Tougnète 2.",
+      "status": "official",
+      "source": "site"
+    },
+    "accessReference": "Tougnète, Saint-Martin Express",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://www.maya-altitude.com/?lang=en",
+      "status": "official",
+      "source": "site"
+    },
+    "phone": {
+      "value": "+33 4 58 24 07 07",
+      "status": "official",
+      "source": "site"
+    },
+    "email": null,
+    "reservationUrl": {
+      "value": "http://www.sevenrooms.com/reservations/mayaaltitudemeribel",
+      "status": "official",
+      "source": "site"
+    },
+    "menuUrl": {
+      "value": "https://www.maya-altitude.com/_files/ugd/01c548_de964edc0e03403bb8b64895896d2609.pdf",
+      "status": "official",
+      "source": "site"
+    },
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Monday to Sunday 9:00–16:30 (season dates not stated)",
+      "status": "official",
+      "source": "site"
+    },
+    "indoorSeating": {
+      "value": "Dining room for up to 300 guests",
+      "status": "unverified",
+      "source": "apidae",
+      "note": "Listing is for the 2024/25 season; 2026/27 times not yet published there."
+    },
+    "terrace": {
+      "value": "Yes: mountain-view terrace with long communal tables",
+      "status": "official",
+      "source": "site"
+    },
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": "https://www.maya-altitude.com/?lang=en",
+    "notes": [
+      "Postal address is given as Méribel / Méribel-Mottaret (73550) although the restaurant sits on the Tougnète ridge above Saint-Martin."
+    ],
+    "sources": {
+      "site": "https://www.maya-altitude.com/?lang=en",
+      "lesmenuires": "https://lesmenuires.com/en/maya-altitude",
+      "apidae": "https://auvergnerhonealpes-tourisme.com/en/fiches/maya-altitude"
+    },
+    "verified": false,
+    "source": "https://www.maya-altitude.com/?lang=en",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "chalet-de-la-marine",
+    "number": 5,
+    "name": "Chalet de la Marine",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "val-thorens",
+    "area": "Val Thorens",
+    "sector": {
+      "value": "On the Dalles and Tête Ronde blue pistes",
+      "status": "official",
+      "source": "apidae"
+    },
+    "description": {
+      "value": "Restaurant on the slopes, with a quick-service bistro for skiers in a hurry. Thursday evening dinners with concerts (booking required; round trip by snow groomer included).",
+      "status": "official",
+      "source": "apidae"
+    },
+    "altitudeM": null,
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "Cascades / Dalles sector",
+      "status": "unverified",
+      "note": "From Simon's brief; specific lift not yet checked."
+    },
+    "nearestPistes": {
+      "value": "Dalles (blue) or Tête Ronde (blue)",
+      "status": "official",
+      "source": "apidae"
+    },
+    "pisteDifficulty": {
+      "value": "blue",
+      "status": "official",
+      "source": "apidae",
+      "note": "Both named pistes are blue in the listing. Full route not yet checked."
+    },
+    "skiAccess": {
+      "value": "Reached by the Dalles or Tête Ronde blue pistes.",
+      "status": "official",
+      "source": "apidae"
+    },
+    "accessReference": "Cascades/Dalles sector",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": null,
+    "phone": null,
+    "email": null,
+    "reservationUrl": null,
+    "menuUrl": null,
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Daily 9:00–17:00; Thursdays 18:00–22:00 (booking required).",
+      "status": "unverified",
+      "source": "apidae",
+      "note": "Listing is for the 2024/25 season; 2026/27 times not yet published there."
+    },
+    "indoorSeating": null,
+    "terrace": null,
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": null,
+    "notes": [
+      "Official website, phone, email, menu and altitude not found yet."
+    ],
+    "sources": {
+      "apidae": "https://www.auvergnerhonealpes-tourisme.com/en/fiches/le-chalet-de-la-marine/"
+    },
+    "verified": false,
+    "source": "https://www.auvergnerhonealpes-tourisme.com/en/fiches/le-chalet-de-la-marine/",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "lalpage",
+    "number": 6,
+    "name": "L'Alpage",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "les-menuires",
+    "area": "Les Menuires",
+    "sector": {
+      "value": "Mont de la Chambre piste",
+      "status": "unverified",
+      "source": "sluurpy",
+      "note": "Address from a restaurant directory, not an official source."
+    },
+    "description": null,
+    "altitudeM": null,
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": null,
+    "nearestPistes": {
+      "value": "Mont de la Chambre; 4 Vents (red)",
+      "status": "unverified",
+      "source": "ultimateski",
+      "note": "From a directory and a ski guide; not official."
+    },
+    "pisteDifficulty": null,
+    "skiAccess": null,
+    "accessReference": "Alpage/Mont de la Chambre sector",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://www.facebook.com/people/Restaurant-LAlpage/100057567995104/",
+      "status": "official",
+      "source": "lesmenuires",
+      "note": "The official listing links to a Facebook page rather than a website."
+    },
+    "phone": {
+      "value": "+33 4 79 00 75 16",
+      "status": "official",
+      "source": "lesmenuires"
+    },
+    "email": null,
+    "reservationUrl": null,
+    "menuUrl": null,
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Daily 9:30–17:00",
+      "status": "unverified",
+      "source": "sluurpy",
+      "note": "From a restaurant directory, not an official source."
+    },
+    "indoorSeating": null,
+    "terrace": {
+      "value": "Yes",
+      "status": "unverified",
+      "source": "sluurpy",
+      "note": "Mentioned in reviews on a restaurant directory."
+    },
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": null,
+    "notes": [
+      "Little official information found. Several other restaurants called L'Alpage exist in the Alps; make sure bookings are for the Les Menuires one."
+    ],
+    "sources": {
+      "lesmenuires": "https://lesmenuires.com/en/lalpage",
+      "sluurpy": "https://www.sluurpy.fr/les-menuires/restaurant/2030741/l-alpage",
+      "ultimateski": "https://www.ultimate-ski.com/?p=2716"
+    },
+    "verified": false,
+    "source": "https://lesmenuires.com/en/lalpage",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "le-bouche-a-oreille",
+    "number": 7,
+    "name": "Le Bouche à Oreille",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "les-menuires",
+    "area": "Les Menuires",
+    "sector": {
+      "value": "Roc des 3 Marches (Sommet des Allamands)",
+      "status": "conflict",
+      "source": "apidae",
+      "note": "The regional tourism listing places it at the Roc des 3 Marches; the Belambra guide says 'secteur Masse 2, at the top of the Masse'. Check on the piste map."
+    },
+    "description": {
+      "value": "Gourmet bistro at the top of the Roc des 3 Marches run by chefs René and Maxime Meilleur of La Bouitte. Recently renovated, with 360° views. Dishes listed include trout with almonds, veal shank, spit-roast meat and a blueberry waffle.",
+      "status": "official",
+      "source": "apidae"
+    },
+    "altitudeM": {
+      "value": 2700,
+      "status": "official",
+      "source": "apidae"
+    },
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "3 Marches / Granges sector",
+      "status": "unverified",
+      "note": "From Simon's brief; specific lift not yet checked."
+    },
+    "nearestPistes": null,
+    "pisteDifficulty": null,
+    "skiAccess": null,
+    "accessReference": "Granges/3 Marches sector",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://www.facebook.com/Le-Bouche-%C3%A0-Oreille-Les-3-Vall%C3%A9es-484360335009828",
+      "status": "official",
+      "source": "lesmenuires",
+      "note": "The official listing links to a Facebook page rather than a website."
+    },
+    "phone": {
+      "value": "+33 4 79 00 46 48",
+      "status": "official",
+      "source": "lesmenuires"
+    },
+    "email": null,
+    "reservationUrl": null,
+    "menuUrl": null,
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Daily during the ski season",
+      "status": "unverified",
+      "source": "apidae",
+      "note": "Listing is for the 2024/25 season; 2026/27 times not yet published there. Hours not stated."
+    },
+    "indoorSeating": {
+      "value": "Dining room for 170",
+      "status": "official",
+      "source": "apidae"
+    },
+    "terrace": {
+      "value": "Two-level terrace for 250",
+      "status": "official",
+      "source": "apidae"
+    },
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": null,
+    "notes": [],
+    "sources": {
+      "apidae": "https://auvergnerhonealpes-tourisme.com/en/fiches/le-bouche-a-oreille-3",
+      "lesmenuires": "https://lesmenuires.com/en/le-bouche-a-oreille",
+      "belambra": "https://www.belambra.fr/guides/destinations/les-menuires/restaurants-pistes"
+    },
+    "verified": false,
+    "source": "https://auvergnerhonealpes-tourisme.com/en/fiches/le-bouche-a-oreille-3",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "la-fruitiere",
+    "number": 8,
+    "name": "La Fruitière – La Folie Douce",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "meribel",
+    "area": "Méribel",
+    "sector": {
+      "value": "Saulire Express intermediate station (Intermédiaire 1)",
+      "status": "official",
+      "source": "site"
+    },
+    "description": {
+      "value": "The table-service restaurant inside La Folie Douce Méribel-Courchevel: 'authentic and local gastronomy' reinvented by chef Arnaud Nicolas, with a show lunch.",
+      "status": "official",
+      "source": "site"
+    },
+    "altitudeM": {
+      "value": 2100,
+      "status": "official",
+      "source": "apidae"
+    },
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "Saulire Express gondola, intermediate station",
+      "status": "official",
+      "source": "site"
+    },
+    "nearestPistes": null,
+    "pisteDifficulty": null,
+    "skiAccess": {
+      "value": "At the Saulire Express intermediate station above Méribel",
+      "status": "unverified",
+      "source": "site",
+      "note": "Ski access pistes not yet checked."
+    },
+    "accessReference": "Saulire gondola intermediate station",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://lafoliedouce.com/en/meribel-courchevel/meribel-courchevel-restaurants.html",
+      "status": "official",
+      "source": "site"
+    },
+    "phone": {
+      "value": "+33 4 79 00 58 31",
+      "status": "official",
+      "source": "site"
+    },
+    "email": null,
+    "reservationUrl": {
+      "value": "https://sevn.ly/xLdKNXwm",
+      "status": "official",
+      "source": "site"
+    },
+    "menuUrl": {
+      "value": "https://www.lafoliedouce.com/images/Destinations/meribel/restaurants/pdf/LFD-Meribel-MENU-FRUITIERE-EN.pdf",
+      "status": "official",
+      "source": "site"
+    },
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Every day 12:00–16:00, sittings at 12:15 and 14:30 (La Folie Douce site open 9:00–17:00)",
+      "status": "official",
+      "source": "site"
+    },
+    "indoorSeating": null,
+    "terrace": {
+      "value": "Yes ('La Terrasse de La Fruitière')",
+      "status": "official",
+      "source": "site"
+    },
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": "https://lafoliedouce.com/en/meribel-courchevel/meribel-courchevel-restaurants.html",
+    "notes": [
+      "La Folie Douce is known for a loud party atmosphere in the afternoon; La Fruitière is its quieter sit-down restaurant."
+    ],
+    "sources": {
+      "site": "https://lafoliedouce.com/en/meribel-courchevel/meribel-courchevel-restaurants.html",
+      "apidae": "https://auvergnerhonealpes-tourisme.com/en/fiches/la-folie-douce-meribel-courchevel-2"
+    },
+    "verified": false,
+    "source": "https://lafoliedouce.com/en/meribel-courchevel/meribel-courchevel-restaurants.html",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "la-loy",
+    "number": 9,
+    "name": "La Loy",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "saint-martin",
+    "area": "Saint-Martin-de-Belleville",
+    "sector": {
+      "value": "On the Biolley piste",
+      "status": "official",
+      "source": "lesmenuires"
+    },
+    "description": {
+      "value": "Restaurant and bar on the slopes above Saint-Martin, with a terrace. Thursday evening snowshoe descent (book ahead).",
+      "status": "official",
+      "source": "apidae"
+    },
+    "altitudeM": null,
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "Loy / Biolley sector",
+      "status": "unverified",
+      "note": "From Simon's brief; specific lift not yet checked."
+    },
+    "nearestPistes": {
+      "value": "Biolley",
+      "status": "official",
+      "source": "lesmenuires"
+    },
+    "pisteDifficulty": null,
+    "skiAccess": null,
+    "accessReference": "Loy/Biolley sector",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://www.restaurantlaloy.fr/en/",
+      "status": "official",
+      "source": "lesmenuires",
+      "note": "Website did not load when checked on 2026-12-06."
+    },
+    "phone": {
+      "value": "+33 4 79 08 92 72",
+      "status": "official",
+      "source": "lesmenuires"
+    },
+    "email": null,
+    "reservationUrl": null,
+    "menuUrl": null,
+    "menuPrices": {
+      "value": "Beer €3.50, soft drink €3.50, coffee €2 (indicative)",
+      "status": "unverified",
+      "source": "apidae",
+      "note": "Listing is for the 2024/25 season; 2026/27 times not yet published there."
+    },
+    "openingHours": {
+      "value": "Daily 9:00–17:00",
+      "status": "unverified",
+      "source": "apidae",
+      "note": "Listing is for the 2024/25 season; 2026/27 times not yet published there."
+    },
+    "indoorSeating": null,
+    "terrace": {
+      "value": "Yes",
+      "status": "official",
+      "source": "apidae"
+    },
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": null,
+    "notes": [],
+    "sources": {
+      "lesmenuires": "https://lesmenuires.com/en/la-loy",
+      "apidae": "https://auvergnerhonealpes-tourisme.com/en/fiches/la-loy-2"
+    },
+    "verified": false,
+    "source": "https://lesmenuires.com/en/la-loy",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "le-dahlia",
+    "number": 10,
+    "name": "Le Dahlia",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "saint-martin",
+    "area": "Saint-Martin-de-Belleville",
+    "sector": {
+      "value": "Saint-Martin-de-Belleville village, 73 Rue Notre Dame, by the slopes",
+      "status": "official",
+      "source": "site"
+    },
+    "description": {
+      "value": "Bar and restaurant in Saint-Martin-de-Belleville, established 2003, 'right on the ski slopes'. Salads, burgers, tartiflette, cassoulet, pasta and a vegetarian dahl.",
+      "status": "official",
+      "source": "site"
+    },
+    "altitudeM": {
+      "value": 1450,
+      "status": "unverified",
+      "note": "Approximate village altitude from Simon's brief."
+    },
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": {
+      "value": "Saint-Martin village lifts",
+      "status": "unverified",
+      "note": "From Simon's brief; specific lift not yet checked."
+    },
+    "nearestPistes": null,
+    "pisteDifficulty": null,
+    "skiAccess": null,
+    "accessReference": "Saint-Martin village ski lift base",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://www.ledahlia.com/",
+      "status": "official",
+      "source": "site"
+    },
+    "phone": {
+      "value": "+33 9 67 33 65 72",
+      "status": "official",
+      "source": "site"
+    },
+    "email": {
+      "value": "info@ledahlia.com",
+      "status": "official",
+      "source": "site"
+    },
+    "reservationUrl": null,
+    "menuUrl": {
+      "value": "https://www.ledahlia.com/dahlia-food-menu-winter.pdf",
+      "status": "official",
+      "source": "site"
+    },
+    "menuPrices": {
+      "value": "Winter menu: salads €17.90; mains €19.90–22.90; burgers €20.50–25.50; kids' menu €17.90. Espresso €2.50, hot chocolate €4.70, Aperol spritz €8.50.",
+      "status": "official",
+      "source": "site"
+    },
+    "openingHours": {
+      "value": "Winter: every day 9:00–20:00; snacks 16:00–19:00",
+      "status": "official",
+      "source": "site"
+    },
+    "indoorSeating": null,
+    "terrace": null,
+    "terraceOrientation": null,
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": null,
+    "notes": [],
+    "sources": {
+      "site": "https://www.ledahlia.com/"
+    },
+    "verified": false,
+    "source": "https://www.ledahlia.com/",
+    "lastChecked": "2026-12-06"
+  },
+  {
+    "id": "la-ferme-de-reberty",
+    "number": 11,
+    "name": "La Ferme de Reberty",
+    "nickname": null,
+    "icon": null,
+    "priority": null,
+    "resortId": "les-menuires",
+    "area": "Reberty Village, Les Menuires",
+    "sector": {
+      "value": "Le Village de Reberty 2000, Les Menuires",
+      "status": "official",
+      "source": "site"
+    },
+    "description": {
+      "value": "Farmhouse-style restaurant in Reberty at the foot of the pistes, with a large sunny terrace and a glass room looking towards the Masse and Cime Caron. Lunch, dinner, and continuous service in Le Refuge and Le Bistrot.",
+      "status": "official",
+      "source": "site"
+    },
+    "altitudeM": {
+      "value": 2000,
+      "status": "official",
+      "source": "site",
+      "note": "'About 2,000 m'"
+    },
+    "gps": null,
+    "mapPosition": null,
+    "nearestLift": null,
+    "nearestPistes": {
+      "value": "Boyes pistes or Boulevard Gaston",
+      "status": "official",
+      "source": "site"
+    },
+    "pisteDifficulty": {
+      "value": "blue",
+      "status": "unverified",
+      "source": "ultimateski",
+      "note": "A ski guide calls the Boyes piste blue; not yet checked on the piste map."
+    },
+    "skiAccess": {
+      "value": "Ski in from the Boyes pistes or Boulevard Gaston. Also by road, or by the free resort shuttle (circuit A, stops Necou or Alpages).",
+      "status": "official",
+      "source": "site"
+    },
+    "accessReference": "Boyes piste or Boulevard Gaston",
+    "routeFromLesMenuires": null,
+    "returnRoute": null,
+    "alternativeRoutes": null,
+    "website": {
+      "value": "https://www.lafermedereberty.com/",
+      "status": "official",
+      "source": "site"
+    },
+    "phone": {
+      "value": "+33 4 79 00 77 01",
+      "status": "official",
+      "source": "site"
+    },
+    "email": {
+      "value": "fdr73@hotmail.fr",
+      "status": "official",
+      "source": "site"
+    },
+    "reservationUrl": {
+      "value": "https://bookings.zenchef.com/results?rid=377544&pid=1001",
+      "status": "official",
+      "source": "site"
+    },
+    "menuUrl": {
+      "value": "https://www.lafermedereberty.com/la-carte",
+      "status": "official",
+      "source": "site"
+    },
+    "menuPrices": null,
+    "openingHours": {
+      "value": "Daily 5 Dec – 18 Apr, 9:00–23:00. Lunch 11:45–15:30, dinner 19:00–23:00.",
+      "status": "official",
+      "source": "site"
+    },
+    "indoorSeating": {
+      "value": "Yes, including a glass room with the same view as the terrace",
+      "status": "official",
+      "source": "site"
+    },
+    "terrace": {
+      "value": "Large sunny terrace with panoramic views",
+      "status": "official",
+      "source": "site"
+    },
+    "terraceOrientation": {
+      "value": "South",
+      "status": "official",
+      "source": "site"
+    },
+    "estimatedCost": null,
+    "photos": [],
+    "photoGalleryUrl": "https://www.lafermedereberty.com/galerie",
+    "notes": [],
+    "sources": {
+      "site": "https://www.lafermedereberty.com/",
+      "lesmenuires": "https://lesmenuires.com/en/la-ferme-de-reberty",
+      "ultimateski": "https://www.ultimate-ski.com/?p=2716"
+    },
+    "verified": false,
+    "source": "https://www.lafermedereberty.com/",
+    "lastChecked": "2026-12-06"
   }
 ]

@@ -1,0 +1,27 @@
+{
+  "resort": "Les Menuires, France",
+  "accommodation": "Belambra Neige et Ciel",
+  "accommodationNote": "Half board",
+  "accommodationPhone": "+33 4 79 00 62 30",
+  "accommodationSource": "https://www.belambra.fr/destinations/auvergne-rhone-alpes/club-les-menuires-neige-et-ciel-hiver",
+  "guests": [
+    "Simon Vaughan",
+    "Tara Vaughan"
+  ],
+  "arrive": "2027-01-09",
+  "depart": "2027-01-16",
+  "skiFrom": "2027-01-10",
+  "skiTo": "2027-01-15",
+  "skiPass": "Full Three Valleys (Les 3 Vallées)",
+  "board": "Half board",
+  "preferredAreas": [
+    "Les Menuires",
+    "Val Thorens",
+    "Saint-Martin-de-Belleville",
+    "Méribel",
+    "Méribel-Mottaret"
+  ],
+  "excludedAreas": [
+    "Courchevel (restaurants)"
+  ]
+}

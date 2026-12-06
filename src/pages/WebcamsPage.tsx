@@ -5,12 +5,25 @@ export default function WebcamsPage() {
   return (
     <section>
       <h1>Webcams</h1>
-      {webcams.map((w) => (
-        <Card key={w.id} title={w.label} item={w}>
-          {w.imageUrl ? <img src={w.imageUrl} alt={w.label} loading="lazy" /> : <p>No webcam image yet.</p>}
-          {w.pageUrl && <a href={w.pageUrl} target="_blank" rel="noreferrer">Open webcam page</a>}
-        </Card>
-      ))}
+      <p className="notice">
+        Official webcam sources are added in Phase 2, with capture times. For now, use the resort sites:{' '}
+        <a href="https://lesmenuires.com/" target="_blank" rel="noreferrer">Les Menuires</a>,{' '}
+        <a href="https://www.valthorens.com/" target="_blank" rel="noreferrer">Val Thorens</a>,{' '}
+        <a href="https://www.meribel.net/" target="_blank" rel="noreferrer">Méribel</a>,{' '}
+        <a href="https://st-martin-belleville.com/" target="_blank" rel="noreferrer">Saint-Martin</a>.
+      </p>
+      <div className="cards">
+        {webcams.map((w) => (
+          <Card key={w.id} title={w.label} item={w}>
+            {w.imageUrl ? <img src={w.imageUrl} alt={w.label} loading="lazy" /> : <p className="muted small">No official webcam added yet.</p>}
+            {w.pageUrl && (
+              <a href={w.pageUrl} target="_blank" rel="noreferrer">
+                Open webcam page
+              </a>
+            )}
+          </Card>
+        ))}
+      </div>
     </section>
   );
 }
