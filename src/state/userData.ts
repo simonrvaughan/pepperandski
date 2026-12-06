@@ -45,7 +45,8 @@ export interface SavedLocation {
 
 export interface VoiceSettings {
   enabled: boolean;
-  lang: 'en-GB' | 'fr-FR';
+  /** en-FR = English instructions read by a French voice (French accent), names in French */
+  lang: 'en-GB' | 'en-FR' | 'fr-FR';
   /** SpeechSynthesisVoice.voiceURI, or '' for the browser default for the language */
   voiceURI: string;
   /** voice for lift and piste names, so French names are pronounced in French */
@@ -98,10 +99,10 @@ export const defaultUserData: UserData = {
     excludeBlack: true,
     excludeRed: false,
     pace: 1,
-    voice: { enabled: true, lang: 'en-GB', voiceURI: '', frenchNames: true, volume: 1, rate: 1 },
+    voice: { enabled: true, lang: 'en-FR', voiceURI: '', frenchNames: true, volume: 1, rate: 0.95 },
     lastStart: null,
     manualClosures: [],
-    prefsVersion: 2,
+    prefsVersion: 3,
     adminMode: false,
   },
   mapPositions: {},
@@ -126,6 +127,8 @@ function load(): UserData {
 /** v1 stored excludeBlack:false as an unused default; navigation requires black excluded by default. */
 function migrate(d: UserData): UserData {
   if ((d.settings.prefsVersion ?? 1) < 2) d = { ...d, settings: { ...d.settings, excludeBlack: true, prefsVersion: 2 } };
+  // 2026-12-06: Simon asked for English spoken with a French accent by default.
+  if ((d.settings.prefsVersion ?? 1) < 3) d = { ...d, settings: { ...d.settings, voice: { ...d.settings.voice, lang: d.settings.voice.lang === 'en-GB' ? 'en-FR' : d.settings.voice.lang, voiceURI: d.settings.voice.lang === 'en-GB' ? '' : d.settings.voice.voiceURI }, prefsVersion: 3 } };
   return d;
 }
 
