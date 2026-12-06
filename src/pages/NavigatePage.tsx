@@ -55,7 +55,12 @@ export default function NavigatePage() {
   const index = useMemo(() => (net ? buildLocationIndex(net, favourites) : favourites), [net, favourites]);
 
   // ----- start point -----
-  const [start, setStart] = useState<LocationOption | null>(() => (s.lastStart ? { id: 'last', label: s.lastStart.label, detail: 'Your last starting point', kind: s.lastStart.kind as LocationOption['kind'], lat: s.lastStart.lat, lon: s.lastStart.lon } : null));
+  const [start, setStart] = useState<LocationOption | null>(() => {
+    const from = params.get('from');
+    const f = from ? favourites.find((o) => o.id === `r:${from}` || o.id === from) : null;
+    if (f) return f;
+    return s.lastStart ? { id: 'last', label: s.lastStart.label, detail: 'Your last starting point', kind: s.lastStart.kind as LocationOption['kind'], lat: s.lastStart.lat, lon: s.lastStart.lon } : null;
+  });
   const [pickOnMap, setPickOnMap] = useState(false);
   const chooseStart = (o: LocationOption | null) => {
     setStart(o);
@@ -161,7 +166,17 @@ export default function NavigatePage() {
       startGps();
       return;
     }
-    calculate();
+    if (params.get('from') || !navigator.permissions?.query) { calculate(); return; }
+    // If location is already allowed, prefer the real position; otherwise use the saved start.
+    navigator.permissions.query({ name: 'geolocation' as PermissionName }).then(
+      (p) => {
+        if (p.state !== 'granted') { calculate(); return; }
+        setStart(null);
+        startGps();
+        window.setTimeout(() => { if (waitingForAuto.current) { waitingForAuto.current = false; setStart(savedStart); calculateLater.current = true; } }, 12000);
+      },
+      () => calculate(),
+    );
   }, [net]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // When GPS fixes arrive and no manual start is chosen, locate the user on the network.
@@ -181,9 +196,16 @@ export default function NavigatePage() {
     }
   }, [fix, net]); // eslint-disable-line react-hooks/exhaustive-deps
   const waitingForAuto = useRef(true);
+  const calculateLater = useRef(false);
+  const savedStart = useMemo<LocationOption | null>(() => (s.lastStart ? { id: 'last', label: s.lastStart.label, detail: 'Your last starting point', kind: s.lastStart.kind as LocationOption['kind'], lat: s.lastStart.lat, lon: s.lastStart.lon } : null), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (calculateLater.current && start) { calculateLater.current = false; calculate(); } }, [start]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (gpsStart && waitingForAuto.current && params.get('start') && dest && !result) { waitingForAuto.current = false; calculate(); }
   }, [gpsStart]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // recalculate after the user marks a section closed
+  const closuresCount = useRef(s.manualClosures.length);
+  useEffect(() => { if (closuresCount.current !== s.manualClosures.length) { closuresCount.current = s.manualClosures.length; if (result) calculate(); } }, [s.manualClosures.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const route = result && 'routes' in result ? result.routes[chosen] ?? null : null;
   const steps = useMemo(() => (route ? buildSteps(net, route, result?.startLabel || 'start') : []), [route, net, result?.startLabel]);
@@ -329,6 +351,8 @@ export default function NavigatePage() {
             <button type="button" className={mode === 'live' ? 'on' : ''} aria-pressed={mode === 'live'} onClick={() => setMode('live')}>Live route</button>
           </div>
           <p className="muted small">{mode === 'planning' ? 'Planning assumes normal operation and does not check whether lifts and pistes are open.' : `Live uses only lifts and pistes confirmed open by a current official source. ${live.note}`}</p>
+          {s.manualClosures.length > 0 && <p className="small">You marked {s.manualClosures.length} lift/piste section(s) closed by hand; routes avoid them. <button type="button" className="link-button" onClick={() => updateSettings({ manualClosures: [] })}>Clear manual closures</button></p>}
+          <details className="small"><summary>Official lift and piste status</summary><p>{live.note}</p><ul>{live.officialLinks.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a></li>)}</ul></details>
           <button type="button" className="button primary big" disabled={!net} onClick={() => calculate()}>Calculate route</button>
         </div>
 
@@ -372,6 +396,7 @@ export default function NavigatePage() {
         <RouteView
           route={route} steps={steps} result={result} chosen={chosen} setChosen={setChosen} returnTrip={returnTrip} overridden={!!overridePrefs}
           navInfo={navigating ? navInfo : null}
+          onMarkClosed={(osm) => { updateSettings({ manualClosures: [...new Set([...s.manualClosures, osm])] }); }}
         />
       )}
 
@@ -416,8 +441,8 @@ export default function NavigatePage() {
   );
 }
 
-function RouteView({ route, steps, result, chosen, setChosen, returnTrip, overridden, navInfo }: {
-  route: Route; steps: Step[]; result: { routes: Route[]; startLabel: string }; chosen: number; setChosen: (i: number) => void; returnTrip: string | null; overridden: boolean; navInfo: ReturnType<typeof navUpdate> | null;
+function RouteView({ route, steps, result, chosen, setChosen, returnTrip, overridden, navInfo, onMarkClosed }: {
+  route: Route; steps: Step[]; result: { routes: Route[]; startLabel: string }; chosen: number; setChosen: (i: number) => void; returnTrip: string | null; overridden: boolean; navInfo: ReturnType<typeof navUpdate> | null; onMarkClosed: (osm: string) => void;
 }) {
   const next = navInfo?.nextStep;
   return (
@@ -457,6 +482,7 @@ function RouteView({ route, steps, result, chosen, setChosen, returnTrip, overri
                 {st.kind === 'lift' && ' · closing time: not in source data'}
                 {st.derived && ' · derived link'}
                 {st.osm.length > 0 && <> · <a href={`https://www.openstreetmap.org/${st.osm[0]}`} target="_blank" rel="noreferrer">source</a></>}
+                {(st.kind === 'lift' || st.kind === 'piste') && st.osm.length > 0 && <> · <button type="button" className="link-button" onClick={() => st.osm.forEach(onMarkClosed)}>I know this is closed</button></>}
               </div>
             </div>
           </li>

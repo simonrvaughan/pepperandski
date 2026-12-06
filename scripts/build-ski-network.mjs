@@ -15,7 +15,7 @@
 // - Lifts are directed bottom -> top (by DEM). Down-riding is not assumed.
 // - Pistes without a difficulty, freeride/off-piste itineraries and abandoned or private
 //   ways are excluded.
-// © OpenStreetMap contributors (ODbL 1.0). Elevations: Open-Meteo / Copernicus DEM GLO-90.
+// © OpenStreetMap contributors (ODbL 1.0). Elevations: Copernicus DEM GLO-30.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -283,7 +283,7 @@ export function buildNetwork(elements, elevationTable, meta = {}) {
     meta: {
       ...meta,
       builtAt: new Date().toISOString(),
-      attribution: 'Ski network data © OpenStreetMap contributors (ODbL 1.0). Elevation: Copernicus DEM GLO-90 via Open-Meteo (CC BY 4.0).',
+      attribution: 'Ski network data © OpenStreetMap contributors (ODbL 1.0). Elevation: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA).',
       rules: {
         stationRadiusM: STATION_RADIUS_M, mergeRadiusM: MERGE_RADIUS_M, linkMaxDeltaElevationM: LINK_MAX_DELEV_M,
         liftBoardingSeconds: LIFT_BOARDING_S,

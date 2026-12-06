@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - scripts/import-ski-network.mjs
+      - scripts/sample-elevation.mjs
       - .github/workflows/import-ski-network.yml
 permissions:
   contents: write
@@ -45,7 +46,9 @@ jobs:
             -o /tmp/3v-ski.osm.pbf --overwrite
           osmium cat /tmp/3v-ski.osm.pbf -f opl -o /tmp/3v.opl --overwrite
           wc -l /tmp/3v.opl
+      - run: npm ci
       - run: node scripts/import-ski-network.mjs --opl /tmp/3v.opl --timestamp "$(tail -1 /tmp/stamp.txt)"
+      - run: node scripts/sample-elevation.mjs
       - name: Commit raw data
         run: |
           git config user.name "pns-data-import"

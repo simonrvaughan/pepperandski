@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import PisteMapViewer, { type MapMarker } from '../components/PisteMapViewer';
 import RestaurantPanel from '../components/RestaurantPanel';
 import { displayName, getRestaurant, pisteMap, places, restaurants } from '../data';
@@ -8,9 +8,9 @@ import { readPrivateMap, savePrivateMap, removePrivateMap } from '../services/pr
 import type { MapPosition } from '../types';
 
 const FUTURE_LAYERS = [
-  ['Ski routes', 'Phase 3'],
-  ['Lift status', 'Phase 3'],
-  ['Piste closures', 'Phase 3'],
+  ['Route overlay (needs calibrated panorama paths)', 'later'],
+  ['Lift status', 'no official feed yet'],
+  ['Piste closures', 'no official feed yet'],
   ['Webcams', 'Phase 2'],
   ['Weather points', 'Phase 2'],
 ] as const;
@@ -128,6 +128,19 @@ export default function PisteMapPage() {
   return (
     <section className="map-page">
       <h1>Piste map</h1>
+      <div className="map-switch" role="group" aria-label="Map type">
+        <span className="button on" aria-current="page">Traditional piste map</span>
+        <Link className="button" to="/navigate">Live GPS navigation map</Link>
+      </div>
+      <div className="quick-row" role="group" aria-label="Quick navigation">
+        <Link className="button quick" to="/navigate?destination=nearest-restaurant&start=1">🍽 Nearest restaurant</Link>
+        <Link className="button quick" to="/navigate?destination=nearest-toilet&start=1">🚻 Nearest toilet</Link>
+        <Link className="button quick" to="/navigate?destination=nearest-first-aid&start=1">⛑ Nearest first aid</Link>
+        <Link className="button quick" to="/navigate?destination=nearest-information&start=1">ℹ️ Nearest information</Link>
+        <Link className="button quick" to="/navigate?destination=hotel&start=1">🏨 Return to hotel</Link>
+        <a className="quick emergency" href="tel:112">📞 Emergency 112</a>
+      </div>
+      <p className="muted small">The panorama is an illustration, not to scale, so routes and your position are shown on the geographic live map instead of being drawn inaccurately here.</p>
       <div className="notice">
         <label>Load your private Three Valleys map <input type="file" accept="image/jpeg,image/png" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void chooseMap(file); e.target.value = ''; }} /></label>
         <p className="small">Choose the converted original map once. It is stored on this device, not uploaded. Browser storage may be cleared or evicted. Use only the same map artwork for saved marker positions.</p>

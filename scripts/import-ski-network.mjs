@@ -1,14 +1,11 @@
 // Fetch raw ski geometry for Les Trois Vallées from OpenStreetMap (Overpass API)
-// and terrain elevations for every piste/lift vertex (Open-Meteo elevation API,
-// Copernicus DEM GLO-90). Runs in GitHub Actions (.github/workflows/import-ski-network.yml)
+// (Geofabrik extract via osmium in CI, or Overpass as a fallback). Elevations come from
+// scripts/sample-elevation.mjs (Copernicus DEM GLO-30). Runs in GitHub Actions (.github/workflows/import-ski-network.yml)
 // because the development sandbox cannot reach these hosts.
 //
 //   node scripts/import-ski-network.mjs            -> data/osm/three-valleys-osm.json.gz
-//                                                      data/osm/three-valleys-elevation.json.gz
 //
 // Data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright).
-// Elevation: Open-Meteo (CC BY 4.0) using Copernicus DEM GLO-90 (© DLR e.V. 2010-2014 and
-// © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA).
 // This step only downloads. scripts/build-ski-network.mjs turns the raw data into the
 // directed routing graph; it never invents names, directions or connections.
 import { writeFile, mkdir, readFile } from 'node:fs/promises';
@@ -80,37 +77,6 @@ async function overpass(query, label) {
   throw lastError;
 }
 
-async function elevations(points) {
-  // points: Map key "lat,lon" (5 dp). Open-Meteo accepts 100 coordinates per call.
-  const keys = [...points.keys()];
-  const out = {};
-  for (let i = 0; i < keys.length; i += 100) {
-    const chunk = keys.slice(i, i + 100);
-    const lat = chunk.map((k) => k.split(',')[0]).join(',');
-    const lon = chunk.map((k) => k.split(',')[1]).join(',');
-    let ok = false;
-    for (let attempt = 0; attempt < 6 && !ok; attempt++) {
-      try {
-        const res = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`, { signal: AbortSignal.timeout(60_000) });
-        if (res.status === 429) throw new Error('rate limited');
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const j = await res.json();
-        if (!Array.isArray(j.elevation) || j.elevation.length !== chunk.length) throw new Error('bad elevation response');
-        chunk.forEach((k, n) => { out[k] = Number.isFinite(j.elevation[n]) ? Math.round(j.elevation[n]) : null; });
-        ok = true;
-      } catch (e) {
-        console.warn(`elevation chunk ${i}: ${e}`);
-        await new Promise((r) => setTimeout(r, 20_000 * (attempt + 1)));
-      }
-    }
-    if (!ok) throw new Error(`elevation chunk ${i} failed`);
-    if ((i / 100) % 50 === 0) console.log(`elevation ${i}/${keys.length}`);
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  return out;
-}
-
-const key = (lat, lon) => `${lat.toFixed(5)},${lon.toFixed(5)}`;
 
 // Parse an OPL file (osmium cat -f opl) into Overpass-style elements with geometry.
 function parseOpl(text) {
@@ -166,11 +132,6 @@ const lines = raw.elements.filter((e) => e.type === 'way' && e.geometry && (e.ta
 console.log(`Overpass: ${raw.elements.length} elements, ${lines.length} piste/lift ways`);
 if (lines.length < 300) throw new Error('Suspiciously few piste/lift ways; refusing to write partial data');
 
-const points = new Map();
-for (const w of lines) for (const p of w.geometry) if (p) points.set(key(p.lat, p.lon), true);
-console.log(`Fetching elevation for ${points.size} vertices`);
-const elev = await elevations(points);
-
 await mkdir('data/osm', { recursive: true });
 const meta = {
   bbox: BBOX,
@@ -181,8 +142,4 @@ const meta = {
   licence: 'https://opendatacommons.org/licenses/odbl/1-0/',
 };
 await writeFile('data/osm/three-valleys-osm.json.gz', gzipSync(JSON.stringify({ meta, elements: raw.elements })));
-await writeFile(
-  'data/osm/three-valleys-elevation.json.gz',
-  gzipSync(JSON.stringify({ meta: { retrievedAt: meta.retrievedAt, source: 'Open-Meteo elevation API (Copernicus DEM GLO-90, 90 m)', licence: 'CC BY 4.0', precision: 'lat,lon rounded to 5 dp' }, elevation: elev })),
-);
-console.log('Wrote data/osm/*.json.gz');
+console.log('Wrote data/osm/three-valleys-osm.json.gz. Next: node scripts/sample-elevation.mjs');

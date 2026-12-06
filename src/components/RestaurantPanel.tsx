@@ -46,7 +46,7 @@ export default function RestaurantPanel({ r, onClose }: { r: Restaurant; onClose
           ) : (
             <>Research reference: {r.accessReference ?? 'none'} <span className="fact-badge unverified">Unverified</span></>
           )}
-          <div className="muted small">Not a verified route. Full routes come in Phase 3.</div>
+          <div className="muted small">Use Navigate to here for a route over the mapped ski network.</div>
         </dd>
         <dt>Menu</dt>
         <dd>
@@ -60,7 +60,10 @@ export default function RestaurantPanel({ r, onClose }: { r: Restaurant; onClose
         </dd>
       </dl>
 
-      <Link className="button primary" to={`/navigate?destination=${encodeURIComponent(r.id)}&start=1`}>🧭 Navigate to here</Link>
+      <div className="link-row">
+        <Link className="button primary big" to={`/navigate?destination=${encodeURIComponent(r.id)}&start=1`}>🧭 Navigate to here</Link>
+        <Link className="button" to={`/navigate?destination=hotel&from=${encodeURIComponent(r.id)}&start=1`}>🏨 Return to hotel from here</Link>
+      </div>
       <RestaurantActions id={r.id} />
       <div className="panel-links">
         {r.reservationUrl ? (
