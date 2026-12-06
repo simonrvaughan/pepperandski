@@ -1,3 +1,7 @@
+## 2026-12-06 — Complete provisional restaurant markers
+
+All eleven restaurants now have estimated panorama coordinates. Official reference maps: https://static.lesmenuires.com/files/foot-map-fr-en.pdf (restaurant numbers 28, 39, 38, 25, 32, 36) and https://static.lesmenuires.com/files/plan-station-menuires-hiver-fr-en.pdf (Reberty restaurant 7, hotel grid C3). These are not surveyed or independently validated image coordinates. Hotel remains unplaced. Tests outstanding.
+
 ## 2026-12-06 — Provisional map markers
 
 Eight restaurant pins and La Croisette seeded from the annotated panorama and visible village labels. These are approximate, not independently verified. L’Alpage, Le Bouche à Oreille, La Ferme de Reberty and hotel remain unplaced. Private image persistence now uses IndexedDB. Build and tests outstanding.
