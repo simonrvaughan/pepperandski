@@ -1,3 +1,7 @@
+## 2026-12-06 — Provisional map markers
+
+Eight restaurant pins and La Croisette seeded from the annotated panorama and visible village labels. These are approximate, not independently verified. L’Alpage, Le Bouche à Oreille, La Ferme de Reberty and hotel remain unplaced. Private image persistence now uses IndexedDB. Build and tests outstanding.
+
 ## 2026-12-06 — Private piste map import
 
 Added local browser image selection for the supplied converted map, without committing the artwork while redistribution permission is unknown. Marker editing requires a loaded map. Image is session-only; marker positions remain device-local. Build and tests not independently run in this environment.
