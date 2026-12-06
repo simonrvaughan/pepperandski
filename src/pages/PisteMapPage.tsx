@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PisteMapViewer, { type MapMarker } from '../components/PisteMapViewer';
 import RestaurantPanel from '../components/RestaurantPanel';
 import NumberBadge from '../components/NumberBadge';
 import { displayName, getRestaurant, pisteMap, places, restaurants } from '../data';
 import { setMapPosition, useUserData } from '../state/userData';
+import { readPrivateMap, savePrivateMap, removePrivateMap } from '../services/privateMap';
 import type { MapPosition } from '../types';
 
 const FUTURE_LAYERS = [
@@ -29,18 +30,48 @@ export default function PisteMapPage() {
   const [mapError, setMapError] = useState('');
   const config = localMap ?? pisteMap;
   useEffect(() => () => { if (localMap?.image) URL.revokeObjectURL(localMap.image); }, [localMap]);
-  const loadMap = (file: File) => {
-    setMapError('');
+  const operation = useRef(0);
+  const [busy, setBusy] = useState(true);
+  const [saved, setSaved] = useState(false);
+  const loadMap = async (file: Blob, persist: boolean, token: number) => {
     const url = URL.createObjectURL(file);
     const image = new Image();
-    image.onload = () => {
-      if (Math.abs(image.width / image.height - 6000 / 3147) > 0.005) {
-        URL.revokeObjectURL(url); setMapError('Use the original Three Valleys map image (6000 × 3147 or matching aspect ratio).'); return;
-      }
-      setLocalMap({ ...pisteMap, image: url, width: image.width, height: image.height });
-    };
-    image.onerror = () => { URL.revokeObjectURL(url); setMapError('Unable to read this image. Choose the converted JPEG.'); };
     image.src = url;
+    try {
+      await image.decode();
+      if (operation.current !== token) { URL.revokeObjectURL(url); return; }
+      if (Math.abs(image.width / image.height - 6000 / 3147) > 0.005) throw new Error('Use the original map (6000 × 3147 or matching aspect ratio).');
+      setLocalMap({ ...pisteMap, image: url, width: image.width, height: image.height });
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      if (operation.current === token) setMapError(error instanceof Error ? error.message : 'Unable to read map.');
+      return;
+    }
+    if (persist) {
+      try { await savePrivateMap(file); if (operation.current === token) setSaved(true); }
+      catch { if (operation.current === token) { setSaved(false); setMapError('Map loaded, but browser storage failed. Select it again next time.'); } }
+    } else if (operation.current === token) setSaved(true);
+  };
+  useEffect(() => {
+    const token = ++operation.current;
+    void (async () => {
+      try { const file = await readPrivateMap(); if (file && operation.current === token) await loadMap(file, false, token); }
+      catch { if (operation.current === token) setMapError('Browser storage unavailable. You can still select a map.'); }
+      finally { if (operation.current === token) setBusy(false); }
+    })();
+    return () => { operation.current++; };
+  }, []);
+  const chooseMap = async (file: File) => {
+    const token = ++operation.current;
+    setBusy(true); setMapError('');
+    try { await loadMap(file, true, token); }
+    finally { if (operation.current === token) setBusy(false); }
+  };
+  const forgetMap = async () => {
+    setBusy(true); setMapError('');
+    try { await removePrivateMap(); setLocalMap(null); setSaved(false); setPlacingId(null); }
+    catch { setMapError('Could not remove saved map. Try again or clear site storage.'); }
+    finally { setBusy(false); }
   };
 
   const posOf = (id: string, fallback: MapPosition | null) => data.mapPositions[id] ?? fallback;
@@ -100,8 +131,11 @@ export default function PisteMapPage() {
     <section className="map-page">
       <h1>Piste map</h1>
       <div className="notice">
-        <label>Load your private Three Valleys map <input type="file" accept="image/jpeg,image/png" onChange={(e) => { const file = e.target.files?.[0]; if (file) loadMap(file); }} /></label>
-        <p className="small">Choose the converted original map. It stays in this browser tab and is not uploaded. Reload it when reopening this page. Use only the same map artwork for saved marker positions.</p>
+        <label>Load your private Three Valleys map <input type="file" accept="image/jpeg,image/png" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; if (file) void chooseMap(file); e.target.value = ''; }} /></label>
+        <p className="small">Choose the converted original map once. It is stored on this device, not uploaded. Browser storage may be cleared or evicted. Use only the same map artwork for saved marker positions.</p>
+        {busy && <p className="small">Loading map…</p>}
+        {saved && <p className="small">Map saved on this device.</p>}
+        {localMap && <button type="button" disabled={busy} onClick={() => void forgetMap()}>Remove private map</button>}
         {mapError && <p role="alert">{mapError}</p>}
       </div>
       {!config.image && (
