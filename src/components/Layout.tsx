@@ -50,8 +50,8 @@ export default function Layout() {
       </main>
       <footer className="footer">
         Information marked <em>official</em> comes from the restaurant or resort and has not yet been checked in person.
-        Anything marked <em>unverified</em> or <em>conflicting</em> must be checked before relying on it. Routes, lift
-        status and weather are not live yet.
+        Anything marked <em>unverified</em> or <em>conflicting</em> must be checked before relying on it. Routes are planning
+        routes over OpenStreetMap data (© OpenStreetMap contributors, ODbL) unless marked live; lift status is not live yet.
       </footer>
     </div>
   );

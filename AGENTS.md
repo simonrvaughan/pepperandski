@@ -87,6 +87,10 @@ HOME · PISTE MAP · RESTAURANTS · WEATHER · WEBCAMS · PLAN MY DAY · MY HOLI
   Browser code calls `/api/<name>`; `netlify.toml` redirects those to the functions.
 - Node 22. Data lives in `src/data/*.json`; personal data in localStorage
   (`src/state/userData.ts`). Optional Supabase sync is a later decision.
+- Live navigation map: Leaflet (`src/components/GeoMap.tsx`) over OSM / OpenTopoMap tiles, with the
+  ski network drawn from our own imported data. Loaded lazily with the Navigate page.
+- Unit tests: Vitest (`tests/*.test.ts`) for routing/navigation; `node --test` for data files.
+- PWA: `public/manifest.webmanifest`, `public/sw.js` (registered in production only).
 - Piste map viewer is our own component (`PisteMapViewer.tsx`, pointer events + CSS
   transforms, no dependency). If the converted map is too large for one image, switch to
   tiles (e.g. OpenSeadragon/DZI) and keep the same fractional marker positions.
@@ -102,7 +106,13 @@ src/
   data/                JSON data + index.ts (typed exports, displayName)
   services/            API wrappers and pure logic (weather, liftStatus, routePlanner, holiday)
   state/userData.ts    localStorage store: favourites, visits, notes, settings, marker edits
-netlify/functions/     weather.ts (Open-Meteo proxy), lift-status.ts (stub)
+  services/skiNetwork.ts   graph loading, map matching, directed Dijkstra (planning/live), nearest facility
+  services/navigation.ts   instructions, turn directions, voice phrases, progression, rerouting, simulation
+  services/locations.ts    searchable start/destination index; services/voice.ts browser speech
+  data/nav-locations.json  checked GPS positions of the numbered restaurants and the hotel
+netlify/functions/     weather.ts (Open-Meteo proxy), lift-status.ts (no permitted feed: live:false)
+public/data/ski-network.json  generated routing graph (ODbL), fetched at runtime and cached offline
+data/osm/              raw OSM extract + DEM elevations (gzipped), committed by the import workflow
 public/                maps/, restaurants/, menus/, icons/
 scripts/               convert-piste-map.sh, data-report.mjs
 docs/DATA-STATUS.md    generated table of verified/unverified restaurant facts
@@ -118,7 +128,13 @@ npm run build        # typecheck + production build into dist/
 npm test             # data validation tests
 npm run data-report  # regenerate docs/DATA-STATUS.md after editing restaurant data
 scripts/convert-piste-map.sh plan-3-vallees-pdf.pdf   # PDF -> public/maps/plan-3-vallees.jpg
+npm run build-network  # data/osm/*.json.gz -> public/data/ski-network.json + docs/SKI-NETWORK-REPORT.md
 ```
+
+Refreshing OSM data: run the "Import ski network (OSM + elevation)" GitHub Action (workflow_dispatch,
+or push a change to `scripts/import-ski-network.mjs`). The sandbox used by cloud agents cannot reach
+Overpass or Geofabrik; Actions can. It commits `data/osm/*.json.gz` to the branch. Then run
+`npm run build-network` locally and commit the regenerated graph and report.
 
 Run `npm run build` and `npm test` before every commit. Both must pass.
 
@@ -158,6 +174,19 @@ Run `npm run build` and `npm test` before every commit. Both must pass.
   phone-sized viewport).
 - Prefer plain CSS in `src/styles.css` until there is a reason for more.
 - Don't add dependencies without a reason noted in the commit message.
+
+## Navigation engine rules (implemented 2026-12-06)
+- Data: OpenStreetMap pistes/lifts/facilities (ODbL, attribution always visible), Copernicus DEM
+  elevations. Connection rules and speed assumptions: `docs/DATA-SOURCES.md`. Never add a connection
+  by hand without a source; never reverse a piste to "fix" data — exclude and report it.
+- Planning routes (default) ignore status and must always show the PLANNING badge. Live routes need
+  a fresh (≤15 min) official "open" for every lift and piste. There is no permitted feed yet
+  (`docs/LIVE-STATUS.md`), so live routes are refused with an explanation.
+- Preferences: black excluded by default, red allowed by default (Settings and Navigate). A route
+  that needs an excluded difficulty is never returned silently; the UI offers it as a one-off.
+- Start/end access legs (village, hotel, restaurant to the nearest piste) are straight-line estimates
+  and labelled as such. Lifts are never boarded mid-span.
+- iPhone audio ducking/background GPS need a native app: `docs/IOS-NATIVE.md`.
 
 ## Live PNS navigation (Phase 3 expanded)
 - User-initiated browser geolocation watch on HTTPS; use OS fused GPS/Wi-Fi/cellular positioning, display accuracy and fix age, stop tracking on request. Keep fixes on device by default. No promise of background tracking on iOS.

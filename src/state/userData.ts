@@ -19,10 +19,39 @@ export interface RestaurantUserData {
 export type Theme = 'system' | 'light' | 'dark';
 export type StartPoint = 'belambra-neige-et-ciel' | 'la-croisette';
 
+export interface SavedLocation {
+  label: string;
+  lat: number;
+  lon: number;
+  kind: string;
+}
+
+export interface VoiceSettings {
+  enabled: boolean;
+  lang: 'en-GB' | 'fr-FR';
+  /** SpeechSynthesisVoice.voiceURI, or '' for the browser default for the language */
+  voiceURI: string;
+  /** voice for lift and piste names, so French names are pronounced in French */
+  frenchNames: boolean;
+  volume: number;
+  rate: number;
+}
+
 export interface Settings {
   theme: Theme;
   startPoint: StartPoint;
+  /** navigation: black pistes excluded by default (brief §6) */
   excludeBlack: boolean;
+  /** navigation: red pistes permitted by default, can be excluded */
+  excludeRed: boolean;
+  /** skiing pace multiplier for time estimates: 0.75 relaxed, 1 normal, 1.25 fast */
+  pace: number;
+  voice: VoiceSettings;
+  /** last starting point chosen for navigation (manual or simulated); kept on this device */
+  lastStart: SavedLocation | null;
+  /** lifts/pistes the user marked closed by hand (OSM ids). Labelled as manual information. */
+  manualClosures: string[];
+  prefsVersion: number;
   /** shows marker editing tools on the piste map */
   adminMode: boolean;
 }
@@ -45,7 +74,18 @@ export const defaultUserData: UserData = {
   restaurants: {},
   shortlist: [],
   holidayNotes: '',
-  settings: { theme: 'system', startPoint: 'belambra-neige-et-ciel', excludeBlack: false, adminMode: false },
+  settings: {
+    theme: 'system',
+    startPoint: 'belambra-neige-et-ciel',
+    excludeBlack: true,
+    excludeRed: false,
+    pace: 1,
+    voice: { enabled: true, lang: 'en-GB', voiceURI: '', frenchNames: true, volume: 1, rate: 1 },
+    lastStart: null,
+    manualClosures: [],
+    prefsVersion: 2,
+    adminMode: false,
+  },
   mapPositions: {},
 };
 
@@ -54,14 +94,20 @@ function load(): UserData {
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaultUserData;
     const parsed = JSON.parse(raw) as Partial<UserData>;
-    return {
+    return migrate({
       ...defaultUserData,
       ...parsed,
-      settings: { ...defaultUserData.settings, ...parsed.settings },
-    };
+      settings: { ...defaultUserData.settings, ...parsed.settings, voice: { ...defaultUserData.settings.voice, ...parsed.settings?.voice } },
+    });
   } catch {
     return defaultUserData;
   }
+}
+
+/** v1 stored excludeBlack:false as an unused default; navigation requires black excluded by default. */
+function migrate(d: UserData): UserData {
+  if ((d.settings.prefsVersion ?? 1) < 2) d = { ...d, settings: { ...d.settings, excludeBlack: true, prefsVersion: 2 } };
+  return d;
 }
 
 let state: UserData = typeof localStorage === 'undefined' ? defaultUserData : load();
@@ -82,7 +128,7 @@ export function setUserData(update: (prev: UserData) => UserData) {
 }
 
 export function replaceUserData(next: UserData) {
-  setUserData(() => ({ ...defaultUserData, ...next, settings: { ...defaultUserData.settings, ...next.settings } }));
+  setUserData(() => migrate({ ...defaultUserData, ...next, settings: { ...defaultUserData.settings, ...next.settings, voice: { ...defaultUserData.settings.voice, ...next.settings?.voice } } }));
 }
 
 function subscribe(l: () => void) {

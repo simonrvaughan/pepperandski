@@ -1,0 +1,59 @@
+name: Import ski network (OSM + elevation)
+# Downloads the Geofabrik Rhône-Alpes OpenStreetMap extract, cuts out Les 3 Vallées, keeps
+# ski pistes, lifts and mountain facilities, fetches terrain elevations, and commits the
+# gzipped raw data to the branch that triggered the run.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/import-ski-network.mjs
+      - scripts/sample-elevation.mjs
+      - .github/workflows/import-ski-network.yml
+permissions:
+  contents: write
+concurrency:
+  group: import-ski-network-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install osmium
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Download and filter OSM extract
+        run: |
+          set -e
+          for region in rhone-alpes auvergne-rhone-alpes; do
+            if curl -fsSL -o /tmp/region.osm.pbf "https://download.geofabrik.de/europe/france/${region}-latest.osm.pbf"; then echo "Downloaded $region"; break; fi
+          done
+          ls -la /tmp/region.osm.pbf
+          osmium fileinfo -e -g header.option.osmosis_replication_timestamp /tmp/region.osm.pbf > /tmp/stamp.txt || true
+          cat /tmp/stamp.txt
+          osmium extract --strategy complete_ways -b 6.45,45.19,6.80,45.50 /tmp/region.osm.pbf -o /tmp/3v.osm.pbf --overwrite
+          osmium tags-filter /tmp/3v.osm.pbf \
+            w/piste:type r/piste:type w/aerialway n/aerialway \
+            nwr/amenity=restaurant,cafe,bar,fast_food,pub,toilets,first_aid,clinic,doctors,hospital,pharmacy,ticket,bus_station,ski_school,ski_rental,ambulance_station \
+            nwr/emergency=first_aid,ambulance_station,rescue_station,mountain_rescue,defibrillator \
+            nwr/tourism=information,hotel,chalet,apartment,alpine_hut,guest_house,hostel \
+            nwr/shop=ticket,ski n/highway=bus_stop \
+            nwr/place=village,hamlet,locality,town,neighbourhood,isolated_dwelling \
+            n/natural=peak,saddle \
+            -o /tmp/3v-ski.osm.pbf --overwrite
+          osmium cat /tmp/3v-ski.osm.pbf -f opl -o /tmp/3v.opl --overwrite
+          wc -l /tmp/3v.opl
+      - run: npm ci
+      - run: node scripts/import-ski-network.mjs --opl /tmp/3v.opl --timestamp "$(tail -1 /tmp/stamp.txt)"
+      - run: node scripts/sample-elevation.mjs
+      - name: Commit raw data
+        run: |
+          git config user.name "pns-data-import"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/osm
+          git commit -m "Import raw OSM ski network and elevations ($(date -u +%Y-%m-%dT%H:%MZ))" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

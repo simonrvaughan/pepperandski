@@ -78,10 +78,24 @@ add new items you discover. Permanent requirements are in AGENTS.md.
 - [x] 2026-12-06 Repo scaffolded: Vite + React + TS, Netlify config, weather function, data tests.
 
 ## Phase 3 extension — Live PNS navigation
-- [ ] User-controlled location tracking, accuracy, fix age, manual fallback and stop control.
-- [ ] Verified geographic ski network and facility inventory (restaurants, toilets, first aid, information), source/licence audit.
-- [ ] Directed shortest-time routing and nearest reachable facility search; black excluded by default, independent red exclusion; closure and stale-status handling.
-- [ ] Geographic route display, calibrated panorama overlays, turn-by-turn lift/piste list and reliable rerouting.
-- [ ] Offline graph, iPhone field testing, emergency 112 shortcut, privacy and permission tests.
-
-- [ ] Named lift/piste manoeuvres, verified junction geometry, speed-adjusted advance prompts and native iOS audio ducking. Browser speech test and restaurant navigation link added; CI pending.
+- [x] 2026-12-06 OSM import (Geofabrik + osmium in Actions) and Copernicus DEM elevations; directed graph
+      (`public/data/ski-network.json`, report in `docs/SKI-NETWORK-REPORT.md`), licences in `docs/DATA-SOURCES.md`.
+- [x] Directed Dijkstra routing, planning vs live modes, black excluded by default, red toggle, closures,
+      stale/unknown status refused, manual closures, alternatives offered not applied.
+- [x] Start points by search (villages, lifts, pistes, junctions, restaurants, coordinates), map click, GPS.
+- [x] Leaflet geographic map with network, route, start/destination, position + heading, recentre/clear.
+- [x] Named step list with turn directions from geometry, junction names, times, distances.
+- [x] Navigate to here (piste map panel), Return to hotel, nearest restaurant/toilet/first aid/information, 112.
+- [x] GPS tracking panel, map matching with ambiguity prompt, progression, advance warnings, arrival,
+      rerouting after 3 reliable off-route fixes; simulation with pause/resume/restart/speed/wrong turn.
+- [x] Browser voice (en-GB/fr-FR, voice choice, volume, rate, repeat, mute, French names).
+- [x] PWA manifest + service worker (app, network data, visited tiles, last API responses).
+- [x] 11 restaurants and hotel located (`src/data/nav-locations.json`); Maya Altitude via official access text.
+- [ ] Field test on the iPhone in resort: GPS accuracy, map matching, voice through headphones.
+- [ ] Live status: needs written permission or a licensed Skiplan feed (`docs/LIVE-STATUS.md`). Decision for Simon.
+- [ ] Lift opening/last-lift times: not in OSM; only available with a permitted official feed.
+- [ ] Panorama route overlay: needs manually calibrated control points on the private map.
+- [ ] Facility opening hours: OSM `opening_hours` shown as text; not parsed into "open now".
+- [ ] Native iOS companion (Capacitor + Swift) for audio ducking and background GPS: `docs/IOS-NATIVE.md`.
+- [ ] Review derived station links in busy hubs (e.g. Val Thorens centre) against the official map.
+- [ ] Wake Lock to keep the screen on during navigation.

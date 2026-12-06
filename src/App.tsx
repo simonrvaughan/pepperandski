@@ -1,5 +1,7 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import NavigatePage from './pages/NavigatePage';
+// Navigation (map library + routing) is loaded only when used.
+const NavigatePage = lazy(() => import('./pages/NavigatePage'));
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import PisteMapPage from './pages/PisteMapPage';
@@ -17,7 +19,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="navigate" element={<NavigatePage />} />
+        <Route path="navigate" element={<Suspense fallback={<p>Loading navigation…</p>}><NavigatePage /></Suspense>} />
         <Route path="map" element={<PisteMapPage />} />
         <Route path="restaurants" element={<RestaurantsPage />} />
         <Route path="restaurants/:id" element={<RestaurantPage />} />
